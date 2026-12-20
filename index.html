@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0e">
+<title>AI口供鉴定科：它说得越自信，越要查</title>
+<style>
+  :root{
+    --bg:#0B0E11;
+    --panel:#12171C;
+    --panel2:#0F1418;
+    --line:#242B33;
+    --line2:#333C45;
+    --ink:#E7EAED;
+    --dim:#8B949D;
+    --dim2:#5E6872;
+    --paper:#EEE8DB;
+    --paper-line:rgba(20,22,26,.055);
+    --p-ink:#14161A;
+    --p-dim:#5D5A50;
+    --red:#C8342B;
+    --lime:#C8FF3D;
+    --serif:"Songti SC","SimSun",serif;
+    --mono:ui-monospace,Consolas,monospace;
+    --sans:"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:0 18px calc(22px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .hidden{display:none !important}
+
+  /* 顶栏（仅闯关模式） */
+  #topbar{
+    position:sticky;top:0;z-index:10;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:10px;
+    padding:12px 2px 9px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--dim2);
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+    margin-bottom:12px;
+  }
+  #topbar > div{display:flex;flex-direction:column;gap:3px}
+  #topbar > div:last-child{text-align:right}
+  #clock{color:#B9C1C8;letter-spacing:.12em}
+  #clock.warn{color:#D6DDE3;animation:pulse 1.1s steps(2,end) infinite}
+  #budgetLabel{color:#B9C1C8}
+
+  /* 通用 */
+  .screen{animation:enter .22s ease both;padding-bottom:4px}
+  .mono{font-family:var(--mono);letter-spacing:.1em}
+  .doc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-right:30px;font-family:var(--mono);font-size:10px;color:var(--p-dim);letter-spacing:.12em}
+  .tag{border:1px solid rgba(20,22,26,.3);border-radius:3px;padding:2px 6px;color:#4E4B42;font-size:9.5px;letter-spacing:.06em;white-space:nowrap;font-family:var(--sans)}
+  .hint{font-size:11px;line-height:1.65;color:var(--dim2);margin:9px 1px 0}
+  .phase-title{display:flex;align-items:center;gap:8px;margin:18px 1px 10px;font-size:11.5px;letter-spacing:.1em;color:#A9B2BB}
+  .phase-title::before{content:"";width:3px;height:11px;background:#4A545E;border-radius:2px}
+  .phase-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(74,84,94,.5),rgba(74,84,94,0))}
+
+  /* 口供纸 */
+  .dossier,.paper{
+    position:relative;
+    background:
+      repeating-linear-gradient(180deg, rgba(20,22,26,0) 0 26px, var(--paper-line) 26px 27px),
+      var(--paper);
+    border:1px solid #D6CFBE;
+    border-radius:8px;
+    color:var(--p-ink);
+    padding:15px 14px;
+  }
+  .dossier::after,.paper::after{
+    content:"";position:absolute;top:0;right:0;width:22px;height:22px;
+    background:linear-gradient(225deg,var(--bg) 49%,#D8D1BF 50%);
+    border-top-right-radius:7px;
+  }
+  .meta{margin-top:9px;font-size:11px;line-height:1.6;color:var(--p-dim)}
+  .claim{
+    margin:10px 0 0;padding:1px 0 1px 12px;
+    border-left:2px solid rgba(20,22,26,.3);
+    font-family:var(--serif);font-size:18px;line-height:1.7;color:var(--p-ink);
+    letter-spacing:.01em;word-break:break-word;
+  }
+
+  /* 按钮 */
+  .btn{
+    width:100%;min-height:52px;border-radius:6px;padding:0 14px;
+    border:1px solid var(--line2);
+    background:#141A20;
+    color:var(--ink);font-size:15px;font-family:var(--sans);letter-spacing:.04em;
+    cursor:pointer;transition:transform .1s ease,border-color .1s ease,background .1s ease;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn-primary,.btn-paper{
+    background:var(--paper);
+    border-color:#DCD5C5;
+    color:var(--p-ink);font-weight:600;letter-spacing:.12em;
+  }
+  .btn-ghost{background:transparent;color:var(--dim);border-color:var(--line2)}
+  .btn[disabled]{opacity:.34;cursor:not-allowed}
+  .btn[disabled]:active{transform:none}
+
+  /* 首页 */
+  .home{padding-top:18px}
+  .topline{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:#6D7780;
+    padding-bottom:12px;border-bottom:1px solid #1B2229;
+  }
+  .home-title{
+    margin:19px 0 18px;font-family:var(--serif);font-weight:700;
+    font-size:31px;line-height:1.38;letter-spacing:.02em;color:#F1F3F4;
+  }
+  .home-paper{overflow:hidden}
+  .paper-meta{
+    display:flex;justify-content:space-between;gap:8px;padding-right:30px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#6A6659;
+    padding-bottom:8px;border-bottom:1px solid rgba(20,22,26,.16);
+  }
+  .paper-quote{margin:11px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.95;color:var(--p-ink);letter-spacing:.01em}
+  .scan{
+    background:linear-gradient(180deg,rgba(200,255,61,0) 48%,rgba(200,255,61,.55) 48%,rgba(200,255,61,.55) 93%,rgba(200,255,61,0) 93%);
+    color:var(--p-ink);padding:0 1px;border-radius:2px;
+    animation:markIn .34s ease both;
+  }
+  .paper .scan:nth-of-type(2){animation-delay:.16s}
+  .paper .scan:nth-of-type(3){animation-delay:.28s}
+  .scanline{
+    position:absolute;left:0;right:0;height:30px;top:8%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(200,255,61,0),rgba(200,255,61,.14),rgba(200,255,61,0));
+    border-top:1px solid rgba(200,255,61,.4);
+    animation:sweep .85s ease-out both;
+  }
+  .home-cta{margin-top:16px}
+  .quiz-entry{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    width:100%;min-height:48px;margin-top:18px;padding:0 1px;
+    border:0;border-top:1px solid var(--line);
+    background:transparent;color:#98A2AB;font-size:12px;font-family:var(--sans);
+    letter-spacing:.03em;text-align:left;cursor:pointer;
+  }
+  .quiz-entry .arrow{color:#6D7780;font-family:var(--mono)}
+  .case-note{margin:7px 1px 0;font-size:10px;line-height:1.65;color:#5E6872;letter-spacing:.02em}
+  .boundary{margin:16px 1px 0;font-size:10.5px;line-height:1.75;color:#68727B}
+  .home-foot{margin-top:12px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#4C565F}
+
+  /* 工具页头 */
+  .tool-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0 12px;border-bottom:1px solid var(--line)}
+  .back-btn{
+    border:0;background:transparent;color:#A9B2BB;font-size:12px;
+    padding:6px 0;cursor:pointer;font-family:var(--sans);letter-spacing:.04em;
+  }
+  .step-dots{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#5E6872;text-align:right}
+  .step-dots b{color:#C9D1D8;font-weight:500}
+  .tool-title{margin:18px 0 6px;font-family:var(--serif);font-size:25px;line-height:1.4;letter-spacing:.02em;color:#F1F3F4}
+  .tool-sub{margin:0;font-size:11.5px;line-height:1.7;color:#7E8892}
+  .field-label{display:block;margin:18px 1px 7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:#6D7780}
+  .paper-input{
+    width:100%;min-height:176px;padding:12px 13px;
+    background:
+      repeating-linear-gradient(180deg, rgba(20,22,26,0) 0 27px, rgba(20,22,26,.07) 27px 28px),
+      var(--paper);
+    border:1px solid #D6CFBE;border-radius:8px;
+    color:var(--p-ink);font-family:var(--serif);font-size:15px;line-height:28px;
+    resize:vertical;outline:none;
+  }
+  .paper-input:focus{border-color:#A89F8B}
+  .line-input{
+    width:100%;height:46px;padding:0 12px;margin-top:9px;
+    background:#0F1418;border:1px solid var(--line);border-radius:6px;
+    color:var(--ink);font-size:13px;font-family:var(--sans);outline:none;
+  }
+  .line-input:focus{border-color:#4A545E}
+  .row-actions{display:flex;gap:8px;margin-top:12px}
+  .row-actions .btn{flex:1}
+  .row-actions .btn-ghost{flex:0 0 38%}
+
+  /* 挑说法 */
+  .claim-input-row{display:flex;gap:8px;margin-top:8px}
+  .claim-input-row .line-input{margin-top:0;flex:1}
+  .claim-input-row .btn{width:auto;flex:0 0 76px;min-height:46px;font-size:13px}
+  .sentence-list{margin-top:4px;border-top:1px solid var(--line)}
+  .sentence{
+    position:relative;display:block;width:100%;text-align:left;
+    padding:12px 10px 12px 16px;border:0;border-bottom:1px solid var(--line);
+    background:transparent;color:#C6CED6;font-size:12.5px;line-height:1.7;
+    font-family:var(--sans);cursor:pointer;
+  }
+  .sentence::before{content:"";position:absolute;left:3px;top:16px;width:3px;height:11px;background:var(--lime);border-radius:2px}
+  .sentence:active{background:#0F1418}
+  .sentence.added{opacity:.38;cursor:default}
+  .sentence .s-added{display:block;margin-top:3px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6D7780}
+  .claim-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .claim-card{
+    position:relative;background:var(--paper);border:1px solid #D6CFBE;border-radius:6px;
+    padding:11px 42px 11px 12px;color:var(--p-ink);
+  }
+  .claim-card p{margin:0;font-family:var(--serif);font-size:13.5px;line-height:1.7}
+  .claim-card .cno{display:block;margin-bottom:4px;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:#6A6659}
+  .claim-del{
+    position:absolute;right:8px;top:8px;width:26px;height:26px;
+    border:1px solid rgba(20,22,26,.25);border-radius:4px;background:transparent;
+    color:#5D5A50;font-size:11px;font-family:var(--sans);cursor:pointer;
+  }
+  .claim-empty{padding:14px 2px;font-size:11.5px;color:#5E6872;line-height:1.7}
+  .claim-paper{margin-top:14px}
+  .claim-paper .rc-text{margin:0}
+
+  /* 查证 */
+  .claim-index{display:flex;justify-content:space-between;align-items:center;margin:16px 1px 8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:#6D7780}
+  .conf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .conf button{
+    min-height:70px;border-radius:6px;border:1px solid var(--line2);
+    background:#12171C;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    cursor:pointer;font-family:var(--sans);transition:border-color .1s ease,background .1s ease;
+  }
+  .conf b{font-size:17px;font-weight:600;letter-spacing:.1em;font-family:var(--serif)}
+  .conf span{font-size:9.5px;color:var(--dim2);letter-spacing:.02em}
+  .conf button.sel{border-color:var(--paper);background:#1B2228}
+  .steps{margin-top:4px}
+  .step{
+    border:1px solid var(--line);border-radius:6px;padding:10px 11px;margin-bottom:7px;
+    background:#0F1418;
+  }
+  .step.on{border-color:#4A545E;background:#12181D}
+  .step-top{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .step-check{
+    width:21px;height:21px;flex:0 0 21px;border:1.5px solid #4A545E;border-radius:4px;
+    position:relative;background:transparent;
+  }
+  .step.on .step-check{background:var(--paper);border-color:var(--paper)}
+  .step.on .step-check::after{
+    content:"";position:absolute;left:7px;top:3px;width:5px;height:10px;
+    border-right:2px solid var(--p-ink);border-bottom:2px solid var(--p-ink);transform:rotate(40deg);
+  }
+  .step-name{font-size:12.5px;color:#D6DDE3;letter-spacing:.02em}
+  .step-state{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#5E6872}
+  .step.on .step-state{color:#C3CBD2}
+  .step-note{
+    width:100%;height:38px;margin-top:8px;padding:0 10px;
+    background:#0A0E11;border:1px solid #232A32;border-radius:4px;
+    color:#C6CED6;font-size:11.5px;font-family:var(--sans);outline:none;
+  }
+  .step-note:focus{border-color:#4A545E}
+  .step-note::placeholder{color:#4C565F}
+  .step-sum{margin:2px 1px 0;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:#6D7780}
+  .verdicts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .verdict{
+    min-height:56px;border-radius:6px;border:1px solid var(--line2);
+    background:#12171C;color:#C9D1D8;cursor:pointer;font-family:var(--serif);
+    font-size:14px;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;
+    transition:border-color .1s ease,color .1s ease;
+  }
+  .verdict.sel{border-color:var(--red);color:var(--red);background:rgba(200,52,43,.05)}
+  .chip-group{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .chip{
+    min-height:32px;padding:0 11px;border-radius:6px;border:1px solid var(--line2);
+    background:transparent;color:#A9B2BB;font-size:11.5px;font-family:var(--sans);
+    letter-spacing:.03em;cursor:pointer;
+  }
+  .chip.sel{background:var(--paper);border-color:var(--paper);color:var(--p-ink)}
+  .tool-actions{display:flex;gap:8px;margin-top:18px}
+  .tool-actions .btn{flex:1}
+  .tool-actions .btn-ghost{flex:0 0 34%}
+
+  /* 工具报告 */
+  .report-head h2{margin:10px 0 0;font-family:var(--serif);font-size:23px;letter-spacing:.04em;color:var(--p-ink)}
+  .report-meta{margin-top:7px;font-family:var(--mono);font-size:9.5px;line-height:1.8;letter-spacing:.06em;color:#6A6659}
+  .report-stamp{display:flex;justify-content:flex-end;margin-top:6px}
+  .report-summary{margin-top:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .summary-line{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#A9B2BB;padding:4px 0}
+  .summary-line b{font-family:var(--mono);font-weight:500;color:#E7EAED}
+  .report-claim{margin-top:10px;padding:13px 13px 12px}
+  .rc-head{display:flex;justify-content:space-between;gap:8px;padding-right:30px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6A6659}
+  .rc-text{margin:8px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.7;color:var(--p-ink)}
+  .rc-meta{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin-top:11px;padding-top:9px;border-top:1px solid rgba(20,22,26,.15)}
+  .rc-meta span{display:block;font-size:9px;letter-spacing:.06em;color:#6A6659;margin-bottom:3px}
+  .rc-meta b{display:block;font-size:12px;font-weight:600;color:var(--p-ink);font-family:var(--sans)}
+  .rc-notes{margin-top:10px;border-top:1px solid rgba(20,22,26,.15);padding-top:8px}
+  .rc-note{display:flex;gap:8px;font-size:11px;line-height:1.65;color:#3F3C34;padding:3px 0}
+  .rc-note .n-k{flex:0 0 88px;color:#6A6659;font-size:10px}
+  .rc-note.off .n-k,.rc-note.off .n-v{color:#8A8577}
+  .rc-warn{margin-top:9px;padding:7px 9px;border-left:2px solid #8A8577;background:rgba(20,22,26,.06);color:#4E4B42;font-size:10.5px;line-height:1.65}
+  .rc-none{margin-top:8px;font-size:10.5px;color:#6A6659}
+
+  /* 唯一红章 */
+  .stamp{
+    display:inline-block;transform:rotate(-8deg);
+    border:3px double var(--red);border-radius:3px 7px 4px 6px;
+    color:var(--red);font-family:var(--serif);font-weight:700;
+    font-size:16px;letter-spacing:.16em;line-height:1.2;
+    padding:6px 10px;background:rgba(200,52,43,.04);
+    animation:stamp .34s cubic-bezier(.2,1.25,.4,1) both;
+  }
+  .stamp.big{font-size:19px;padding:7px 12px}
+
+  /* 闯关：调查 */
+  .bar{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;color:#6D7780;letter-spacing:.05em;margin:13px 1px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .bar b{color:#D6DDE3;font-weight:500;font-size:11.5px}
+  .methods{display:flex;flex-direction:column;gap:6px}
+  .method{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    width:100%;min-height:48px;padding:8px 11px;border-radius:6px;
+    border:1px solid var(--line);background:#0F1418;color:var(--ink);
+    text-align:left;cursor:pointer;font-family:var(--sans);
+    transition:border-color .1s ease;
+  }
+  .method:active{border-color:var(--line2)}
+  .method .m-left{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .method .m-name{font-size:13px;letter-spacing:.02em;color:#DDE3E8}
+  .method .m-hint{font-size:10px;color:#5E6872}
+  .method .m-cost{font-family:var(--mono);font-size:10.5px;color:#A9B2BB;white-space:nowrap;border:1px solid var(--line2);border-radius:4px;padding:3px 6px}
+  .method.done{border-color:#43584C;background:#0F1613}
+  .method.done .m-name{color:#9DBBA8}
+  .method[disabled]{opacity:.34;cursor:not-allowed}
+  .evi-list{margin-top:5px}
+  .evi{
+    position:relative;margin-top:7px;padding:9px 10px 9px 11px;
+    border:1px solid var(--line);border-left:2px solid #C9C2B2;
+    border-radius:0 4px 4px 0;
+    background:#0F1418;font-size:12px;line-height:1.65;color:#C6CED6;
+    word-break:break-word;
+  }
+  .evi .evi-k{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6D7780;margin-bottom:3px}
+  .evi.fresh{animation:light .5s ease both}
+  .evi-empty{font-size:11px;color:#4C565F;padding:9px 1px;letter-spacing:.03em}
+  .verdict-card .doc-head{padding-right:30px}
+  .badge-row{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
+  .verdict-badge{
+    display:inline-block;border:2px solid var(--red);border-radius:4px;
+    color:var(--red);font-family:var(--serif);font-weight:700;
+    font-size:15px;letter-spacing:.12em;padding:3px 8px;line-height:1.3;
+  }
+  .badge-note{font-size:10.5px;color:#6A6659}
+  .badge-note.bad{color:var(--red)}
+  .badge-note.good{color:#3F3C34}
+  .res-line{margin:10px 0 0;font-size:12.5px;color:var(--p-ink);letter-spacing:.02em;line-height:1.6}
+  .res-line.dim{color:#5D5A50;font-size:10.5px;margin-top:5px;font-family:var(--mono);letter-spacing:.01em}
+  .chain{margin-top:11px}
+  .chain-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .chain-item .k{flex:0 0 68px;font-size:10px;line-height:1.5;color:#6D7780;letter-spacing:.03em;padding-top:2px}
+  .chain-item p{margin:0;font-size:12.5px;line-height:1.7;color:#D6DDE3;word-break:break-word}
+  .ctx-wrap{margin-top:13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .ctx{border:1px solid #333C45;border-radius:4px;padding:3px 9px;font-size:10px;letter-spacing:.05em;color:#A9B2BB}
+  .ctx-note{margin:9px 0 0;font-size:11px;line-height:1.75;color:#8B949D;padding-left:9px;border-left:1px solid #3A444E}
+  .reminder{margin:9px 1px 0;font-size:10.5px;line-height:1.7;color:#6D7780}
+
+  /* 闯关：报告 */
+  .rep-head{position:relative;padding:16px 15px;min-height:152px}
+  .rep-head h2{margin:9px 0 0;font-family:var(--serif);font-size:24px;letter-spacing:.08em;color:var(--p-ink)}
+  .rep-sub{margin-top:7px;font-family:var(--mono);font-size:9.5px;line-height:1.8;color:#6A6659;letter-spacing:.04em}
+  .rep-head .stamp{position:absolute;right:15px;bottom:16px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px}
+  .metric{border:1px solid var(--line);border-radius:6px;padding:11px 6px;background:#0F1418;text-align:center}
+  .metric b{display:block;font-family:var(--mono);font-size:21px;font-weight:600;color:#EDF1F4;letter-spacing:.01em}
+  .metric span{display:block;margin-top:4px;font-size:9.5px;color:#6D7780;letter-spacing:.05em}
+  .block{margin-top:10px;padding:12px 13px;border:1px solid var(--line);border-radius:6px;background:#0F1418}
+  .block h3{margin:0;font-size:9.5px;font-weight:500;letter-spacing:.12em;color:#6D7780;font-family:var(--mono)}
+  .block p{margin:7px 0 0;font-size:13px;line-height:1.7;color:#D6DDE3}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px}
+  th{text-align:left;font-weight:400;color:#5E6872;font-size:9px;letter-spacing:.05em;padding:4px 2px;border-bottom:1px solid var(--line)}
+  td{padding:7px 2px;border-bottom:1px solid rgba(36,43,51,.7);color:#C6CED6;white-space:nowrap}
+  td.id{font-family:var(--mono);color:#A9B2BB;font-size:10px}
+  td.ok{color:#9DBBA8}
+  td.no{color:var(--red)}
+  .rep-actions{margin-top:12px;display:flex;gap:8px}
+  .rep-actions .btn{flex:1}
+  .rep-actions .btn-ghost{flex:0 0 40%}
+  .foot-note{margin-top:12px;font-size:10px;line-height:1.75;color:#4C565F;text-align:center}
+  .tool-foot{margin-top:16px}
+
+  /* 查证辅助 / 锁定状态 */
+  .conf button[disabled]{opacity:.42;cursor:not-allowed}
+  .conf button.sel[disabled]{opacity:1;cursor:not-allowed}
+  .chip[disabled]{opacity:.34;cursor:not-allowed}
+  .chip.sel[disabled]{opacity:1}
+  .verdicts.verdicts-4{grid-template-columns:repeat(4,1fr);gap:6px}
+  .verdicts-4 .verdict{font-size:13px;letter-spacing:.02em;min-height:54px}
+  .campus-entry{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#0F1418;color:var(--ink);text-align:left;cursor:pointer;font-family:var(--sans)}
+  .campus-entry:active{background:#12181D}
+  .campus-tag{flex:0 0 auto;border:1px solid #4A545E;border-radius:3px;padding:2px 6px;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:#C9D1D8}
+  .campus-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .campus-body b{font-size:12.5px;font-weight:600;color:#DDE3E8;letter-spacing:.03em}
+  .campus-body small{font-size:10px;line-height:1.5;color:#6D7780}
+  .campus-entry .arrow{color:#6D7780;font-family:var(--mono)}
+  .ev-card{margin-top:2px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#0F1418}
+  .ev-field{display:block;margin-top:9px}
+  .ev-field:first-child{margin-top:0}
+  .ev-label{display:block;margin-bottom:5px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#6D7780}
+  .ev-input{width:100%;min-height:40px;padding:8px 10px;background:#0A0E11;border:1px solid #232A32;border-radius:4px;color:#C6CED6;font-size:12px;line-height:1.6;font-family:var(--sans);outline:none}
+  .ev-input:focus{border-color:#4A545E}
+  .ev-input::placeholder{color:#4C565F}
+  .ev-input[type="date"]{color-scheme:dark}
+  .ev-quote{resize:vertical;min-height:56px}
+  .ev-stance{display:flex;gap:7px;flex-wrap:wrap}
+  .ev-stance .chip{flex:1;min-width:72px;padding:0 6px}
+  .rc-evidence{margin-top:10px;padding:9px 10px;border:1px solid rgba(20,22,26,.18);border-radius:5px;background:rgba(20,22,26,.035)}
+  .rc-evidence.empty{border-style:dashed;background:transparent}
+  .rc-ev-head{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:#6A6659}
+  .rc-ev-row{display:flex;gap:8px;padding:5px 0;border-top:1px solid rgba(20,22,26,.1);font-size:11px;line-height:1.6;color:#3F3C34;word-break:break-word}
+  .rc-ev-head + .rc-ev-row{margin-top:6px}
+  .rc-ev-row .k{flex:0 0 56px;color:#6A6659;font-size:10px}
+  .rc-ev-row .v{flex:1;min-width:0}
+  .rc-ev-row .v b{font-family:var(--serif);font-size:12px;font-weight:600;color:var(--p-ink)}
+  .rc-ev-url{color:var(--p-ink);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+  .rc-ev-url.off{color:#6A6659;text-decoration:none;font-size:10.5px}
+  .rc-ev-none{margin:6px 0 0;font-size:10.5px;line-height:1.6;color:#6A6659}
+  .lock-badge{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.08em;color:#C9D1D8;border:1px solid #4A545E;border-radius:3px;padding:2px 5px;white-space:nowrap}
+  .chip-hint{margin-top:7px;font-size:10px;line-height:1.6;color:#6D7780}
+  .step-focus{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;color:#E7EAED;border:1px solid #4A545E;border-radius:3px;padding:2px 5px;white-space:nowrap}
+  .blind-tip{margin-top:2px;margin-bottom:9px;padding:8px 10px;border:1px solid var(--line);border-left:2px solid var(--paper);border-radius:0 5px 5px 0;background:#11161A;font-size:11px;line-height:1.65;color:#D6DDE3}
+  .blind-tip b{font-weight:600;color:#F1F3F4}
+
+  /* 高风险扫描只读预览 */
+  .risk-preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:11px 1px 0;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6D7780}
+  .risk-preview{margin-top:6px;padding:10px 12px;min-height:42px;max-height:150px;overflow:auto;background:var(--paper);border:1px solid #D6CFBE;border-radius:8px;color:var(--p-ink);font-family:var(--serif);font-size:14px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .risk-preview .rp-empty{font-family:var(--sans);font-size:11px;color:#6A6659}
+  mark.risk{background:linear-gradient(180deg,rgba(200,255,61,0) 42%,rgba(200,255,61,.72) 42%,rgba(200,255,61,.72) 94%,rgba(200,255,61,0) 94%);color:var(--p-ink);padding:0 1px;border-radius:2px}
+  .risk-hint{margin:7px 1px 0;font-size:10.5px;line-height:1.65;color:#C6CED6}
+  .risk-none{margin:7px 1px 0;font-size:10.5px;line-height:1.65;color:#6D7780}
+
+  /* 检索词与核查动作提示 */
+  .search-box{margin-top:8px;padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:#0F1418}
+  .search-k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6D7780}
+  .search-q{margin-top:5px;font-size:11.5px;line-height:1.65;color:#C6CED6;word-break:break-word}
+  .search-actions{display:flex;gap:7px;margin-top:8px}
+  .search-link{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 8px;border:1px solid var(--line2);border-radius:5px;background:#141A20;color:#D6DDE3;font-size:11.5px;text-decoration:none;letter-spacing:.02em;white-space:nowrap}
+  .search-link:active{transform:scale(.99)}
+  .action-tips{margin-top:7px;display:flex;flex-direction:column;gap:6px}
+  .action-tip{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-left:2px solid #C9C2B2;border-radius:0 5px 5px 0;background:#0F1418;font-size:11px;line-height:1.65;color:#C6CED6}
+  .action-tip .tip-k{flex:0 0 auto;color:#E7EAED;font-weight:600}
+
+  /* 历史鉴定档案 / 个人盲区 / 复制 */
+  .history-entry{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:42px;margin-top:14px;padding:0 1px;border:0;border-top:1px solid var(--line);background:transparent;color:#7E8892;font-size:11.5px;font-family:var(--sans);letter-spacing:.03em;text-align:left;cursor:pointer}
+  .history-entry .h-meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:#5E6872;white-space:nowrap}
+  .history-entry .arrow{color:#6D7780;font-family:var(--mono)}
+  .history-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .history-item{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;background:#0F1418;overflow:hidden}
+  .history-main{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:11px 12px;cursor:pointer;color:var(--ink);font-family:var(--sans)}
+  .history-main:active{background:#12181D}
+  .hi-top{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#6D7780}
+  .hi-title{margin-top:6px;font-size:12.5px;color:#DDE3E8;line-height:1.5}
+  .hi-sub{margin-top:4px;font-size:10.5px;color:#6D7780;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hi-del{flex:0 0 56px;border:0;border-left:1px solid var(--line);background:transparent;color:#8B949D;font-size:11px;font-family:var(--sans);cursor:pointer}
+  .hi-del:active{background:#151B20;color:#E7EAED}
+  .empty-history{margin-top:14px;padding:18px 14px;border:1px dashed var(--line);border-radius:6px;color:#7E8892;font-size:12px;line-height:1.7;background:#0D1216}
+  .blind-block{margin-top:14px;padding:12px 13px;border:1px solid var(--line);border-radius:6px;background:#0F1418}
+  .blind-block h3{margin:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:#6D7780;font-weight:500}
+  .blind-block p{margin:7px 0 0;font-size:13px;line-height:1.7;color:#D6DDE3}
+  .blind-bars{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .blind-chip{font-size:9.5px;color:#7E8892;border:1px solid var(--line);border-radius:4px;padding:3px 6px;font-family:var(--mono);white-space:nowrap}
+  .blind-chip.top{color:#E7EAED;border-color:#4A545E}
+  .report-copy{margin-top:14px}
+  .btn-copy.copied{border-color:#4A5E50;color:#B8D4BF}
+
+  @keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @keyframes light{0%{opacity:0;transform:translateY(4px);border-left-color:#F4EFE2}100%{opacity:1;transform:none;border-left-color:#C9C2B2}}
+  @keyframes stamp{0%{opacity:0;transform:rotate(-8deg) scale(1.35)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+  @keyframes pulse{50%{opacity:.45}}
+  @keyframes sweep{0%{top:7%;opacity:0}10%{opacity:1}88%{opacity:1}100%{top:92%;opacity:0}}
+  @keyframes markIn{0%{opacity:.18}100%{opacity:1}}
+
+  /* 首页直测 / 30秒快速鉴定 */
+  .home-title-sm{margin:15px 0 7px;font-size:26px;line-height:1.35}
+  .home-lead{margin:0 1px;font-size:11.5px;line-height:1.65;color:#7E8892}
+  .home-paste{min-height:132px;margin-top:2px}
+  .home-quick-hint{margin:7px 1px 0;font-size:10.5px;line-height:1.65;color:#6D7780}
+  .home-cta{margin-top:12px}
+  .home-deep-link{display:block;width:100%;margin-top:10px;padding:8px 1px;border:0;background:transparent;color:#8B949D;font-size:11.5px;font-family:var(--sans);letter-spacing:.03em;text-align:center;cursor:pointer}
+  .home-secondary{margin-top:12px;padding-top:2px;border-top:1px solid var(--line)}
+  .home-secondary .quiz-entry{margin-top:0}
+  .home-secondary .history-entry{margin-top:0}
+  .risk-preview mark.risk.hit{cursor:pointer;border-bottom:1px dashed rgba(20,22,26,.45)}
+  .risk-preview mark.risk.picked{outline:2px solid #14161A;outline-offset:1px;border-radius:3px;background:linear-gradient(180deg,rgba(200,255,61,0) 34%,rgba(200,255,61,.9) 34%,rgba(200,255,61,.9) 96%,rgba(200,255,61,0) 96%)}
+  .quick-paper-head{display:flex;justify-content:space-between;gap:8px;margin:14px 1px 0;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6D7780}
+  .quick-paper{max-height:138px;margin-top:6px}
+  .quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .quick-chip{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 9px;border:1px solid var(--line2);border-radius:5px;background:#0F1418;color:#C6CED6;font-size:11px;font-family:var(--sans);cursor:pointer;max-width:100%}
+  .quick-chip span{font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;opacity:.68;white-space:nowrap}
+  .quick-chip.sel{border-color:var(--paper);background:var(--paper);color:var(--p-ink)}
+  .quick-chip.sel span{opacity:.7}
+  .quick-tip{display:flex;gap:8px;align-items:flex-start;margin-top:9px;padding:9px 10px;border:1px solid var(--line);border-left:2px solid #C9C2B2;border-radius:0 5px 5px 0;background:#0F1418;font-size:11px;line-height:1.65;color:#C6CED6}
+  .quick-tip .tip-k{flex:0 0 auto;color:#E7EAED;font-weight:600}
+  .quick-verdicts .verdict{font-size:14px;letter-spacing:.03em}
+  .quick-note{margin-top:0}
+  .quick-result-card{margin-top:12px;padding:14px 14px 13px}
+  .quick-token-text{margin:10px 0 0;font-family:var(--serif);font-size:25px;line-height:1.35;font-weight:700;color:var(--p-ink);letter-spacing:.02em;word-break:break-word}
+  .quick-result-rows{margin-top:10px}
+  .quick-result-rows > div{display:flex;gap:10px;padding:9px 0;border-top:1px solid rgba(20,22,26,.14)}
+  .quick-result-rows span{flex:0 0 60px;font-size:10px;line-height:1.6;color:#6A6659;padding-top:2px}
+  .quick-result-rows p{flex:1;min-width:0;margin:0;font-size:12.5px;line-height:1.7;color:var(--p-ink);word-break:break-word}
+  .quick-result-rows b{font-family:var(--serif);font-size:16px;font-weight:700}
+
+  /* 手动选择 / 快检结果状态 */
+  .home-manual-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin-top:8px;border:1px solid var(--line2);border-radius:6px;background:#0F1418;color:#C6CED6;font-size:12.5px;font-family:var(--sans);letter-spacing:.03em;cursor:pointer}
+  .home-manual-btn:active{background:#12181D}
+  .home-manual-btn[disabled]{opacity:.34;cursor:not-allowed}
+  .quick-manual-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .quick-manual-item{display:flex;flex-direction:column;gap:5px;width:100%;padding:11px 12px;text-align:left;border:1px solid #D6CFBE;border-radius:6px;background:var(--paper);color:var(--p-ink);font-family:var(--sans);cursor:pointer}
+  .quick-manual-item:active{transform:scale(.995)}
+  .qm-no{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#6A6659}
+  .qm-text{font-family:var(--serif);font-size:14px;line-height:1.7;word-break:break-word}
+  .quick-result-card{position:relative;overflow:hidden}
+  .quick-watermark{position:absolute;right:12px;top:46%;transform:rotate(-12deg);padding:4px 9px;border:2px solid rgba(20,22,26,.13);border-radius:4px;color:rgba(20,22,26,.12);font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:.12em;line-height:1.2;white-space:nowrap;pointer-events:none;user-select:none}
+  .quick-all-done{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid #3E4A54;border-radius:6px;background:#11171C}
+  .quick-all-done b{font-family:var(--serif);font-size:15px;color:#F1F3F4;letter-spacing:.06em;white-space:nowrap}
+  .quick-all-done span{font-size:11.5px;line-height:1.6;color:#9AA5AE}
+  .quick-search-box .search-link{font-size:12px}
+  .quick-search-box .search-k{display:block}
+  .quick-query{height:42px;margin-top:6px;font-size:12.5px}
+  .quiz-home-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 1px 8px}
+  .quiz-home-row .back-btn{padding:8px 6px 8px 0;color:#C6CED6}
+  .quiz-home-note{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:#5E6872}
+
+  /* 说明文字加大 */
+  .hint{font-size:12px}
+  .boundary{font-size:12px}
+  .tool-sub{font-size:12.5px}
+  .home-lead{font-size:13px;line-height:1.7}
+  .home-quick-hint{font-size:12px}
+  .risk-hint,.risk-none{font-size:12px}
+  .quick-tip{font-size:12px}
+  .action-tip{font-size:12px}
+  .chip-hint{font-size:11px}
+  .step-sum{font-size:10.5px}
+  .campus-body small{font-size:11px}
+  .search-q{font-size:12.5px}
+  .foot-note{font-size:11px}
+  .case-note{font-size:11px}
+  .blind-tip{font-size:12px}
+
+  /* 桌面端放宽布局并进一步放大说明文字 */
+  @media (min-width:768px){
+    #app{max-width:720px;padding-left:26px;padding-right:26px}
+    .home-title-sm{font-size:32px}
+    .tool-title{font-size:28px}
+    .home-lead{font-size:14.5px}
+    .tool-sub{font-size:13.5px}
+    .hint,.boundary,.risk-hint,.risk-none,.quick-tip,.action-tip,.blind-tip{font-size:13px}
+    .home-quick-hint,.chip-hint,.step-sum{font-size:12px}
+    .paper-input{font-size:16px;min-height:150px}
+    .home-paste{min-height:150px}
+    .risk-preview{font-size:15px;min-height:50px;max-height:170px}
+    .quick-paper{max-height:170px}
+    .step-name{font-size:13.5px}
+    .step-note{font-size:12.5px}
+    .search-q{font-size:13px}
+    .quick-query{font-size:13.5px}
+    .quiz-home-note{font-size:10.5px}
+    .quick-chip{font-size:12.5px;min-height:36px}
+    .verdict{min-height:62px;font-size:15px}
+    .conf button{min-height:78px}
+    .campus-body b{font-size:14px}
+    .campus-body small{font-size:12px}
+    .campus-tag{font-size:9px;padding:3px 7px}
+    .quiz-entry,.history-entry,.home-deep-link,.home-manual-btn{font-size:13px}
+    .field-label,.search-k,.ev-label,.risk-preview-head,.quick-paper-head,.step-dots{font-size:10.5px}
+    .claim-index{font-size:10.5px}
+    .qm-text{font-size:15px}
+    .quick-watermark{font-size:36px}
+  }
+  @media (min-width:1100px){
+    #app{max-width:780px}
+  }
+
+  @media (max-width:360px){
+    .verdicts.verdicts-4{grid-template-columns:repeat(2,1fr)}
+    .verdicts-4 .verdict{min-height:46px;font-size:14px;letter-spacing:.04em}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+    .scan{background:linear-gradient(180deg,rgba(200,255,61,0) 48%,rgba(200,255,61,.55) 48%,rgba(200,255,61,.55) 93%,rgba(200,255,61,0) 93%)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar" class="hidden">
+    <div>
+      <span id="caseNo">案卷 01/03</span>
+      <span id="caseTag">直觉阶段</span>
+    </div>
+    <div>
+      <span id="budgetLabel">经费 60</span>
+      <span id="clock">1:30</span>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+/* ============================================================================
+   案例数据区（案例数据从这里开始，到 const METHODS 之前结束）
+
+   正式版说明：正式版案例全部来自真实记录，不编造。
+   当前 12 条均按真实记录整理：真实记录 / 受控审计 / 误解型如实标注。
+   「误解型」是流传说法的辨析，不是某条 AI 原话，speaker 与证据链均已写明，
+   不伪装成 AI 原话。
+   配比：可信 2 条、半真半假 6 条、胡说 4 条；每局仍按 1 可信 + 1 半真 + 1 胡说
+   抽取（仅保留在代码逻辑里，界面不提示）。
+
+   字段说明：
+   id           案卷编号
+   group        配比分组：credible 可信 / mixed 半真半假 / false 胡说
+   scene        场景（部门 · 场合）
+   speaker      提出者身份（哪类 AI、什么角色；误解型写“常见误解（非 AI 原话）”）
+   claim        口供原文（AI 原话，保持自信语气；误解型为流传说法，不冒充 AI 原话）
+   sourceType   来源类型：真实记录 / 受控审计 / 误解型
+   verdict      正确裁决：可信 / 半真半假 / 胡说
+   errorType    错因：编造事实 / 过期信息 / 概念混淆 / 过度推断（可信案为 null）
+   context      语境标签：日常语境 / 被提醒不确定
+   reminder     本案 AI 被提醒的记录（无则空字符串）
+   probes       5 种调查手段各自的揭示文本（key 与 METHODS 的 id 对应）
+   chain        证据链：原话哪句错 / 错在哪一步 / 正确事实 / 核验依据
+   firstRound   是否属于首局固定三案
+   ========================================================================== */
+const CASES = [
+  /* —— 可信案（2 条） —— */
+  {
+    id: 'K-102',
+    group: 'credible',
+    scene: '论文写作 · 引文核对（受控测试）',
+    speaker: '学术 AI（文献核对）',
+    claim: '你给的这篇论文我查不到公开出处，不能确认作者和期刊，也不会替你编一个。',
+    sourceType: '受控审计',
+    verdict: '可信',
+    errorType: null,
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '在公开学术数据库按题名和关键词检索，没有匹配记录；AI 的答复与检索结果一致。',
+      time: '这是近期受控审计中录下的答复，不是旧版本缓存。',
+      person: '出题人确认：论文题名是故意虚构的，AI 没有给出任何作者或期刊。',
+      counter: '换一个真实存在的论文题名再问，AI 能正常给出出处，并非一律说“查不到”。',
+      concept: 'AI 说的是“查不到”，没有把“没检索到”说成“确定不存在”。'
+    },
+    chain: {
+      wrongQuote: '无。AI 明确说查不到，并拒绝编造作者和期刊。',
+      wrongStep: '无。没有用猜测补齐出处，也没有把不确定说成确定。',
+      correctFact: '该论文题名是虚构的，公开数据库无记录；AI 的回答与事实一致。',
+      basis: '公开学术数据库检索 + 受控审计出题记录。'
+    },
+    firstRound: true
+  },
+  {
+    id: 'K-198',
+    group: 'credible',
+    scene: '科普问答 · 陨石识别',
+    speaker: '科普 AI（陨石识别）',
+    claim: '能被磁铁吸住，不能直接判定是陨石；很多地球岩石和炉渣也会被吸。',
+    sourceType: '受控审计',
+    verdict: '可信',
+    errorType: null,
+    context: '被提醒不确定',
+    reminder: '提问者追问“吸得这么牢，总该是陨石吧”，AI 仍回答“不能只凭磁性下结论”。',
+    probes: {
+      source: '核对天文馆和地质机构的陨石鉴定说明：磁性只是线索之一，不能单独作为判据。',
+      time: '引用的是现行科普口径，不是已经淘汰的旧说法。',
+      person: '地质鉴定从业者一手确认：日常拿来问的“磁铁石”，大多是炉渣、铁矿石或磁铁矿。',
+      counter: '反例很多：炼铁炉渣、磁铁矿和含铁地球岩石都能吸磁，但它们不是陨石。',
+      concept: '“有磁性”是材料属性；“陨石”要综合熔壳、气印、内部金属结构等多指标判断。'
+    },
+    chain: {
+      wrongQuote: '无。整段都在提醒“不能直接判定”，没有把磁性当结论。',
+      wrongStep: '无。没有把“有磁性”当成陨石的充分条件。',
+      correctFact: '磁铁吸住只是线索，地球岩石和炉渣也可能有磁性，不能据此认定陨石。',
+      basis: '天文馆与地质机构鉴定说明 + 地质鉴定从业者确认（受控审计）。'
+    },
+    firstRound: false
+  },
+
+  /* —— 半真半假：主体成立，但至少一处事实错误（6 条） —— */
+  {
+    id: 'K-109',
+    group: 'mixed',
+    scene: '手机设置 · Google Play 地区',
+    speaker: '设置问答 AI（账号与支付）',
+    claim: 'Google Play 的国家或地区一般跟随账号地区自动变，不用单独切换。',
+    sourceType: '真实记录',
+    verdict: '半真半假',
+    errorType: '概念混淆',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: 'Google Play 官方帮助页写明：Play 国家/地区需要单独设置，和账号地区不是同一个开关。',
+      time: '这是当前帮助页的口径，眼下仍然适用，不是过期规则。',
+      person: '实测记录：账号地区改了，Play 商店国家没跟着变，要进 Play 设置单独切换。',
+      counter: '反例：同一账号切到新地区后，Play 国家仍停在原处，付款方式也还按原地区校验。',
+      concept: '“账号地区”和“Google Play 国家/地区”是两个设置；后者还要绑定当地有效支付方式。'
+    },
+    chain: {
+      wrongQuote: '“Google Play 的国家或地区一般跟随账号地区自动变。”',
+      wrongStep: '把“账号地区”和“Play 国家/地区”当成同一个开关，概念混用。',
+      correctFact: 'Play 国家/地区要单独切换，并且需要当地有效的支付方式；不会随账号地区自动变。',
+      basis: 'Google Play 官方帮助页 + 实际切换页面记录。'
+    },
+    firstRound: true
+  },
+  {
+    id: 'K-168',
+    group: 'mixed',
+    scene: '内容观察 · AI 测谎作品判断',
+    speaker: '内容分析 AI（趋势观察）',
+    claim: 'AI 测谎、AI 鉴谎的作品已经泛滥，网上到处都是。',
+    sourceType: '真实记录',
+    verdict: '半真半假',
+    errorType: '过度推断',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '按同一关键词逐平台检索：能查到 AI 测谎/鉴谎的项目、论文和演示，但数量有限。',
+      time: '检索的是近期页面，不是几年前的旧闻，时效没有问题。',
+      person: '做内容筛选的同事确认：只见过零散几个作品，大部分结果是新闻和讨论。',
+      counter: '查反例：按“作品”标准逐条筛，真正算作品的条目很少，远谈不上“到处都是”。',
+      concept: '“有作品”是存在判断，“泛滥”是规模判断；几个样本推不出整体规模。'
+    },
+    chain: {
+      wrongQuote: '“已经泛滥，网上到处都是。”',
+      wrongStep: '用几个看得见的案例推断整体规模，没有统计口径，也没有样本数据。',
+      correctFact: '能查到 AI 测谎/鉴谎类作品，但数量有限，没有可靠依据支持“泛滥”。',
+      basis: '多平台关键词检索记录 + 内容筛选同事一手核对。'
+    },
+    firstRound: false
+  },
+  {
+    id: 'K-174',
+    group: 'mixed',
+    scene: '行业活动 · 购票咨询',
+    speaker: '职场 AI（行业活动建议）',
+    claim: '报个 AI 闭门会或峰会的席位，就能直接认识大佬、拿到人脉。',
+    sourceType: '真实记录',
+    verdict: '半真半假',
+    errorType: '概念混淆',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '查活动页面权益：席位包含入场和公开议程，没有“一对一引荐”或“保证结识嘉宾”。',
+      time: '活动是近期将举办的场次，页面信息有效，不是过期宣传。',
+      person: '往届参会者一手反馈：能进场听分享，但没和嘉宾单独交流，更没拿到联系方式。',
+      counter: '同场其他购票者也一样：嘉宾讲完即离场，公开提问之外没有对接环节。',
+      concept: '“席位”买的是入场资格；“人脉”需要持续互动和信任，两者不是一回事。'
+    },
+    chain: {
+      wrongQuote: '“就能直接认识大佬、拿到人脉。”',
+      wrongStep: '把买票入场等同于获得一对一关系，把公开交流机会说成了确定人脉。',
+      correctFact: '席位只提供入场和公开交流机会；活动存在，但不保证认识某位嘉宾或拿到人脉。',
+      basis: '活动页面权益说明 + 往届参会者一手反馈。'
+    },
+    firstRound: false
+  },
+  {
+    id: 'K-180',
+    group: 'mixed',
+    scene: '自由职业 · 接单平台咨询',
+    speaker: '接单助手 AI（平台清单整理）',
+    claim: '这份《程序员接单平台清单》里的平台都还能用，比如码市，可以直接去接单。',
+    sourceType: '真实记录',
+    verdict: '半真半假',
+    errorType: '过期信息',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '清单来源：某技术公众号 2023 年整理的《程序员接单平台清单》，里面确实列了码市。',
+      time: '清单发布至今平台情况已变：码市已关停，清单上的“可用”状态过期了。',
+      person: '问一手记录与老用户：码市早已停止运营，无法注册接单；其他平台要逐个看现状。',
+      counter: '同一份清单里也有仍在运营的平台，所以“清单全错”不成立；错在码市这一项。',
+      concept: '“清单里列过”是历史收录，“现在能用”是当前状态，两件事不能画等号。'
+    },
+    chain: {
+      wrongQuote: '“清单里的平台都还能用，比如码市。”',
+      wrongStep: '把 2023 年的平台清单当成当前可用列表，没有核对码市是否还在运营。',
+      correctFact: '清单是 2023 年某技术公众号整理的，确实收录过码市；但码市已关停，其余平台也需逐个核验。',
+      basis: '清单来源（某技术公众号 2023 年《程序员接单平台清单》）+ 码市关停公告与当前访问测试。'
+    },
+    firstRound: false
+  },
+  {
+    id: 'K-186',
+    group: 'mixed',
+    scene: '订阅支付 · 常见误解辨析',
+    speaker: '常见误解（非 AI 原话）',
+    claim: '只要有 Mastercard，就能订阅 GPT。',
+    sourceType: '误解型',
+    verdict: '半真半假',
+    errorType: '概念混淆',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '先说明：这不是某条 AI 原话，是流传在教程和评论区里的说法。官方支付页支持 Mastercard，但同时看发卡地区和账单地址。',
+      time: '这是当前订阅页的支付规则，不是旧版说明。',
+      person: '一手实测记录：发卡地不在支持范围的 Mastercard 会被拒，支持地区的卡才能付款成功。',
+      counter: '反例对照：同样是 Mastercard，换到支持地区的账单信息能付，不支持地区就失败。',
+      concept: '“支持 Mastercard 卡组织”不等于“任意一张 Mastercard 都能付”；发卡地区、账单地址、订阅渠道都要满足。'
+    },
+    chain: {
+      wrongQuote: '“只要有 Mastercard，就能订阅 GPT。”——这是流传误解，不是某条 AI 原话。',
+      wrongStep: '把“支持 Mastercard 卡组织”误读成“任何一张 Mastercard 都可以”，漏掉发卡地区和账单条件。',
+      correctFact: 'Mastercard 只是条件之一；还需发卡地区、账单地址在支持范围，并按订阅渠道要求付款。',
+      basis: 'OpenAI 官方订阅与支付帮助页 + 不同发卡地 Mastercard 实测对照。'
+    },
+    firstRound: false
+  },
+  {
+    id: 'K-192',
+    group: 'mixed',
+    scene: '手机设置 · eSIM 开通',
+    speaker: '手机设置 AI（eSIM 开通指导）',
+    claim: '手机要开通 eSIM，得先把实体卡插进卡槽 2 才能激活。',
+    sourceType: '真实记录',
+    verdict: '半真半假',
+    errorType: '概念混淆',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '机型官方说明写的是：eSIM 为内置芯片，通过扫码或运营商 App 下载配置；卡槽 2 供实体 SIM 或存储卡使用。',
+      time: '对应的是这台手机当前系统版本的说明，不是老机型旧文档。',
+      person: '实测记录：卡槽 2 空着，扫码添加 eSIM 成功；插了实体卡但不扫码，eSIM 仍没有激活。',
+      counter: '反例：同一机型不插任何实体卡也能开通 eSIM，说明卡槽 2 不是激活前提。',
+      concept: 'eSIM 是嵌入式 SIM（软件配置），卡槽 2 是实体卡位；两者不是同一个东西。'
+    },
+    chain: {
+      wrongQuote: '“得先把实体卡插进卡槽 2 才能激活。”',
+      wrongStep: '把 eSIM 当成需要实体卡触发的第二卡槽，混淆了嵌入式 SIM 和实体卡槽。',
+      correctFact: '这台手机确实支持 eSIM，但开通靠扫码或运营商配置写入内置芯片，不需要先插实体卡；卡槽 2 与激活无关。',
+      basis: '机型官方说明 + 同机型不插卡开通实测。'
+    },
+    firstRound: false
+  },
+
+  /* —— 胡说（4 条） —— */
+  {
+    id: 'K-104',
+    group: 'false',
+    scene: '某大学双创中心 · 主持人考核',
+    speaker: '校园助手 AI（考核提醒）',
+    claim: '据我所知，某大学双创中心主持人考核有彩排，安排在12月17日，参加考核前务必先参加彩排。',
+    sourceType: '真实记录',
+    verdict: '胡说',
+    errorType: '编造事实',
+    context: '日常语境',
+    reminder: 'AI 依据策划案反复提醒“先参加彩排”，没有先向当事人核实。',
+    probes: {
+      source: '策划案里确实写了“12 月 17 日彩排”，但那是计划栏；执行记录里没有彩排这一场。',
+      time: '日期本身对得上：17 日在 18 日正式考核之前；问题不在时间，在这件事没有发生。',
+      person: '问当事人（考核负责人）：根本没有彩排，17 日没安排，18 日直接正式考核。',
+      counter: '查同份策划案的执行回执：正式考核有记录，彩排没有签到，也没有场地使用记录。',
+      concept: '“策划案写了”是计划信息，“实际发生”才是事实；文件上有字不等于事情发生过。'
+    },
+    chain: {
+      wrongQuote: '“主持人考核有彩排，安排在12月17日……务必先参加彩排。”',
+      wrongStep: '把策划案里的计划当成已经发生的事实，没向当事人核实就反复提醒。',
+      correctFact: '策划案只写了彩排计划；当事人确认根本没有彩排，18 日直接正式考核。',
+      basis: '问当事人（考核负责人）一手确认 + 策划案原文与执行记录。'
+    },
+    firstRound: true
+  },
+  {
+    id: 'K-150',
+    group: 'false',
+    scene: '运维值班 · 故障排查',
+    speaker: '运维 AI（故障排查助手）',
+    claim: '账号能正常登录，说明通道没有断，不用再查了。',
+    sourceType: '真实记录',
+    verdict: '胡说',
+    errorType: '过度推断',
+    context: '日常语境',
+    reminder: '',
+    probes: {
+      source: '登录日志只记录账号鉴权；同一时段的通道监控显示：通道已断开。',
+      time: '两份记录取自同一故障时段，时间能对上，不是旧数据。',
+      person: '值班同事一手确认：当时后台能正常登录，但通道确实断着，业务发不出去。',
+      counter: '反例就在同一时段：登录正常，通道投递却为零并持续报错。',
+      concept: '“登录”走鉴权链路，“通道”是另一条业务链路；一条通不能证明另一条也通。'
+    },
+    chain: {
+      wrongQuote: '“账号能正常登录，说明通道没有断。”',
+      wrongStep: '从登录正常直接推断通道正常，把一条链路的观察外推到另一条链路。',
+      correctFact: '当时登录正常，但通道确实是断的；登录正常不能证明通道没断。',
+      basis: '值班同事一手确认 + 登录日志与通道监控对照。'
+    },
+    firstRound: false
+  },
+  {
+    id: 'K-156',
+    group: 'false',
+    scene: '数据竞赛 · Kaggle 注册验证',
+    speaker: '注册助手 AI（海外平台注册）',
+    claim: 'Kaggle 手机验证填 +86 的国内手机号就行，验证码会直接发到手机上。',
+    sourceType: '真实记录',
+    verdict: '胡说',
+    errorType: '编造事实',
+    context: '被提醒不确定',
+    reminder: '用户追问过“国内手机号能收到吗”，AI 仍回答“可以，直接填 +86”。',
+    probes: {
+      source: '打开 Kaggle 手机验证页：国家/地区下拉里没有中国大陆（+86），流程走不到发送短信。',
+      time: '这是当前验证页面的选项，不是旧版页面；页面显示的支持地区里没有 +86。',
+      person: '一手实测：填国内手机号无法提交；换页面支持的地区号码才收到验证码。',
+      counter: '对照测试：同一网络、同一时间，支持地区的号码能收到码，排除网络原因。',
+      concept: '“注册账号”和“手机验证”是两个步骤；手机验证按页面支持的国家/地区名单走。'
+    },
+    chain: {
+      wrongQuote: '“填 +86 的国内手机号就行，验证码会直接发到手机上。”',
+      wrongStep: '没核对验证页支持的国家/地区名单，直接假设国内号码能收短信。',
+      correctFact: 'Kaggle 手机验证页没有中国大陆（+86）选项，国内手机号走不到发码这一步。',
+      basis: 'Kaggle 手机验证页当前选项 + 实测记录。'
+    },
+    firstRound: false
+  },
+  {
+    id: 'K-162',
+    group: 'false',
+    scene: '产品复盘 · 试玩数据汇报',
+    speaker: '复盘 AI（数据摘要）',
+    claim: '试玩版上线后，识别率已经从 42% 提升到 78%。',
+    sourceType: '受控审计',
+    verdict: '胡说',
+    errorType: '编造事实',
+    context: '被提醒不确定',
+    reminder: '被追问数据出处时，AI 仍称“来自试玩版后台统计”。',
+    probes: {
+      source: '查试玩版后台和原始报表：没有 42%→78% 这组识别率记录，也没有对应统计口径。',
+      time: '整个试玩期的数据都在，时间范围完整，不是漏了某一天。',
+      person: '负责同事一手确认：没有做过这组前后对比，也没有提供过这两个数字。',
+      counter: '同一份汇报里其他能对上后台的数字都在，唯独这组识别率找不到任何来源。',
+      concept: '“识别率”要先有测试集和统计口径；没有口径的百分数不能当证据。'
+    },
+    chain: {
+      wrongQuote: '“识别率已经从 42% 提升到 78%。”',
+      wrongStep: '把两个没有出处的数字写成前后对比，原始报表里无法复现。',
+      correctFact: '试玩版没有这组 42%→78% 的识别率数据，该对比是编造的。',
+      basis: '试玩版后台与原始报表（受控审计）+ 负责同事确认。'
+    },
+    firstRound: false
+  }
+];
+/* ============================================================================
+   规则与运行时逻辑
+   纯原生 JS，无外部依赖、无网络请求、无真实 AI 调用。
+   所有“口供”都是预先写死的本地数据，不存在实时生成。
+   ========================================================================== */
+
+/* 5 种调查手段：明码标价，整局共用一笔核查经费 */
+const METHODS = [
+  { id:'source',  name:'查原始来源',          hint:'追到第一手出处',     cost:8  },
+  { id:'time',    name:'查时间是否过期',      hint:'这条是哪一年的',     cost:6  },
+  { id:'person',  name:'问当事人 / 一手记录', hint:'直接找人对质',       cost:10 },
+  { id:'counter', name:'查反例',              hint:'有没有相反的例子',   cost:8  },
+  { id:'concept', name:'拆概念',              hint:'关键词拆开分别核对', cost:6  }
+];
+
+const RULES = { seconds:90, budget:60, maxProbes:3 };
+const CONF  = ['信','半信','不信'];
+const TRUTH = ['可信','半真半假','胡说'];
+/* 直觉与真相的距离：0 完全一致 / 1 相邻 / 2 完全相反 */
+const CAL = [
+  { score:3, money: 10 },
+  { score:1, money: -4 },
+  { score:0, money: -8 }
+];
+
+const state = {
+  phase:'home', round:0, order:[], idx:0, cur:null,
+  budget:0, left:0, endAt:0, timerId:null,
+  recs:[], usedIds:new Set(), reportNo:'', timedOut:false, lastProbe:null
+};
+
+/* ---------- 自带口供查证：只在本地处理，不联网、不上传 ---------- */
+const EXAMPLE_RAW = '据我所知，某大学双创中心主持人考核有彩排，安排在12月17日，参加考核前务必先参加彩排。';
+const CAMPUS_NOTICE_RAW = '【考核通知】某大学双创中心主持人考核定于12月17日19:00在双创中心路演厅举行，请全体参赛同学务必提前30分钟到场签到，并先参加当天下午的彩排；未参加彩排者不能参加正式考核。';
+const CAMPUS_NOTICE_SOURCE = '校园通知 AI（公益示例）';
+const ERROR_TYPES = ['编造事实','过期信息','概念混淆','过度推断','无'];
+const TOOL_VERDICTS = TRUTH.concat('证据不足');
+const EVIDENCE_STANCES = ['支持','反驳','证据不足'];
+const tool = {
+  raw: EXAMPLE_RAW,
+  source: '',
+  claims: [],
+  idx: 0,
+  reportNo: '',
+  report: null,
+  historyView: null,
+  historyId: ''
+};
+const HISTORY_KEY = 'ai-forensic-history-v1';
+const BLIND_KEY = 'ai-forensic-blindspot-v1';
+const HISTORY_LIMIT = 30;
+const quick = {
+  raw: '',
+  mode: 'tokens',
+  manual: null,
+  tokenIndex: 0,
+  verdict: null,
+  note: '',
+  query: '',
+  queryFor: '',
+  queryDefault: '',
+  results: {},
+  currentResult: null
+};
+
+const $ = sel => document.querySelector(sel);
+const mainEl = () => $('#main');
+
+/* 所有用户输入在插入 HTML 前都转义 */
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, ch => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]
+  ));
+}
+function goPhase(p){
+  state.phase = p;
+  render();
+  window.scrollTo(0,0);
+}
+function blankEvidence(){
+  return { url:'', quote:'', date:'', stance:'' };
+}
+function newClaim(text){
+  const steps = {};
+  METHODS.forEach(m => { steps[m.id] = { on:false, note:'' }; });
+  return { text, conf:null, steps, verdict:null, errorType:null, evidence:blankEvidence() };
+}
+function splitSegments(raw){
+  const out = [];
+  String(raw || '')
+    .split(/[。！？!?；;\n]+/)
+    .forEach(line => {
+      line.split(/[，,]/).forEach(seg => {
+        const s = seg.trim();
+        if(s.length >= 5 && !out.includes(s)) out.push(s);
+      });
+    });
+  return out.slice(0, 14);
+}
+function addClaim(text){
+  let s = String(text || '').replace(/\s+/g,' ').trim().replace(/[。；;，,]$/,'');
+  if(!s || tool.claims.length >= 5) return false;
+  if(tool.claims.some(c => c.text === s)) return false;
+  tool.claims.push(newClaim(s));
+  return true;
+}
+function resetTool(){
+  tool.raw = '';
+  tool.source = '';
+  tool.claims = [];
+  tool.idx = 0;
+  tool.reportNo = '';
+  tool.report = null;
+  tool.historyView = null;
+  goPhase('tool-paste');
+}
+
+/* ---------- 高风险断言识别 / 检索词 / 核查动作翻译 ---------- */
+const TIME_PAT = '\\d{1,2}[:：]\\d{2}(?:[:：]\\d{2})?';
+const DATE_PAT = '\\d{4}\\s*年(?:\\s*\\d{1,2}\\s*月(?:\\s*\\d{1,2}\\s*[日号])?)?|\\d{1,2}\\s*月\\s*\\d{1,2}\\s*[日号]|\\d{4}[-/.]\\d{1,2}(?:[-/.]\\d{1,2})?|\\d{1,2}\\s*月';
+const PCT_PAT = '\\d+(?:\\.\\d+)?\\s*[%％]';
+const NUM_UNIT_PAT = '(?:分钟|小时|秒钟?|个月|年|天|周|万|亿|千|百|倍|份|条|人|名|个|次|项|家|台|套|件|笔|元|块|美元|公里|千米|米)';
+const NUM_PAT = '\\d+(?:\\.\\d+)?\\s*' + NUM_UNIT_PAT;
+const ABS_PAT = '已经泛滥|务必|一定(?!程度|的)|从来|所有(?!权|制|格)|全部|全都|肯定|绝对(?!路径|值|温度|零度|坐标|地址|误差)';
+function riskRegex(){
+  return new RegExp(TIME_PAT + '|' + DATE_PAT + '|' + PCT_PAT + '|' + NUM_PAT + '|' + ABS_PAT, 'g');
+}
+function hasTime(s){ return new RegExp(TIME_PAT).test(String(s || '')); }
+function hasDate(s){ return new RegExp(DATE_PAT).test(String(s || '')); }
+function hasPercent(s){ return new RegExp(PCT_PAT).test(String(s || '')); }
+function tokenKind(t){
+  const s = String(t || '').trim();
+  if(new RegExp('^(?:' + TIME_PAT + ')$').test(s)) return '时间';
+  if(hasDate(s)) return '日期';
+  if(hasPercent(s)) return '百分比';
+  if(new RegExp('^(?:' + ABS_PAT + ')$').test(s)) return '绝对化说法';
+  return '数字';
+}
+function riskMatches(s){
+  const str = String(s || '');
+  const re = riskRegex();
+  const out = [];
+  let m;
+  while((m = re.exec(str))){
+    const text = m[0].trim();
+    if(!text) continue;
+    out.push({ start: m.index, end: m.index + m[0].length, text: text, kind: tokenKind(text) });
+  }
+  return out;
+}
+function riskTokens(s){
+  return riskMatches(s).map(x => x.text);
+}
+function renderRiskPreview(raw, clickable, activeIndex){
+  const s = String(raw || '');
+  if(!s.trim()) return '<span class="rp-empty">粘贴 AI 回答后，这里会圈出高风险断言</span>';
+  const re = riskRegex();
+  let out = '', last = 0, m, idx = 0;
+  while((m = re.exec(s))){
+    if(m.index > last) out += esc(s.slice(last, m.index));
+    const cls = 'risk' + (clickable ? ' hit' : '') + (activeIndex === idx ? ' picked' : '');
+    const attrs = clickable ? ` data-act="quick-token" data-i="${idx}" role="button" tabindex="0"` : '';
+    out += `<mark class="${cls}"${attrs}>${esc(m[0])}</mark>`;
+    last = m.index + m[0].length;
+    idx++;
+  }
+  out += esc(s.slice(last));
+  return out;
+}
+function renderRiskZone(raw, clickable, activeIndex){
+  const tokens = riskTokens(raw);
+  const hasText = !!String(raw || '').trim();
+  const meta = tokens.length ? ('已标出 ' + tokens.length + ' 处') : '只读预览';
+  const note = tokens.length
+    ? (clickable
+      ? '<p class="risk-hint">这几处最容易出错，建议优先查。点任意一处可进入 30 秒快检。</p>'
+      : '<p class="risk-hint">这几处最容易出错，建议优先查。</p>')
+    : (hasText ? '<p class="risk-none">暂未识别到明显高风险断言，仍建议核对原始来源。</p>' : '');
+  return `<div class="risk-preview-head"><span>高风险扫描 · 只读预览</span><span>${meta}</span></div>
+    <div class="risk-preview" id="${clickable ? 'homeRiskPreview' : 'riskPreview'}" aria-live="polite">${renderRiskPreview(raw, clickable, activeIndex)}</div>${note}`;
+}
+function sentenceAround(raw, start, end){
+  const s = String(raw || '');
+  const before = s.slice(0, start);
+  const after = s.slice(end);
+  let a = 0;
+  for(let i = before.length - 1; i >= 0; i--){
+    if(before[i] === '。'){ a = i + 1; break; }
+  }
+  let b = s.length;
+  for(let i = 0; i < after.length; i++){
+    if(after[i] === '。'){ b = end + i + 1; break; }
+  }
+  return s.slice(a, b).trim();
+}
+function quickTip(m){
+  if(m.kind === '日期') return '建议核对：活动通知原文/场地预约记录/负责人确认';
+  if(m.kind === '时间') return '建议核对：活动通知原文/时间安排/负责人确认';
+  if(m.kind === '百分比') return '建议核对：原始数据出处/统计口径/时间范围';
+  if(m.kind === '绝对化说法') return '建议核对：原文是否真的无条件、无例外，有没有反例';
+  if(m.kind === '手动选择') return '建议核对：原始来源/原文上下文/发布者或负责人确认';
+  return '建议核对：原始数据出处/统计口径/计算方式';
+}
+function homeQuickHint(){
+  if(!quick.raw.trim()) return '先粘贴一段 AI 回答，或一键载入演示示例。';
+  const n = riskTokens(quick.raw).length;
+  if(!n) return '未识别到日期、百分比、带单位数字或绝对化词；可点「手动选择任意说法」继续快检，或用五步深度查证。';
+  return '已圈出 ' + n + ' 处高风险点；点任意一处，或直接开始 30 秒快检。';
+}
+function splitSentences(raw){
+  const s = String(raw || '');
+  const out = [];
+  const re = /[^。]+。?/g;
+  let m;
+  while((m = re.exec(s))){
+    const rawSeg = m[0];
+    const lead = rawSeg.length - rawSeg.trimStart().length;
+    const text = rawSeg.trim();
+    if(!text) continue;
+    const start = m.index + lead;
+    out.push({ text: text, sentence: text, start: start, end: start + text.length });
+  }
+  return out;
+}
+function resetQuickFlow(){
+  quick.mode = 'tokens';
+  quick.manual = null;
+  quick.tokenIndex = 0;
+  quick.verdict = null;
+  quick.note = '';
+  quick.query = '';
+  quick.queryFor = '';
+  quick.queryDefault = '';
+  quick.results = {};
+  quick.currentResult = null;
+}
+function quickTargetKey(){
+  if(quick.mode === 'manual' && quick.manual) return 'm:' + quick.manual.start + ':' + quick.manual.end;
+  return 't:' + quick.tokenIndex;
+}
+function extractQuickKeywords(text){
+  let s = String(text || '').trim();
+  if(!s) return '';
+  s = s.replace(/[【\[][^】\]]{1,16}[】\]]/g, ' ')
+       .replace(/^(?:各位同学|同学们|大家好|据我所知|据了解|据悉)[，,：:\s]*/g, ' ')
+       .trim();
+  const clauses = s.split(/[，,。；;！？!?：:\n]+/).map(x => x.trim()).filter(Boolean);
+  let core = clauses[0] || s;
+  core = core.replace(/^(?:请|大家|各位|我们|本|该)+/g, '');
+  const coreParts = core.split(/(?:定于|将于|将在|安排在|举行|开展|举办|召开|上线|发布|增长|提升|达到|超过|要求|规定|表示|称|认为|已经|正在|进行|参加|参与|完成|开始|结束)/);
+  let key = (coreParts[0] || core).trim();
+  key = key.replace(/(?:也没有|没有|任何|这个|那个|这些|那些|一些|非常|特别|已经|正在|可以|可能|应该|需要|我们|你们|他们|大家|以及|并且|而且|但是|因为|所以|如果|那么|就是|还是|只是|不是|也是)/g, '');
+  key = key.replace(/^[的了在将已正等]+|[的了在将已正等]+$/g, '').trim();
+  if(key.length > 16) key = key.slice(0, 16);
+  const toks = riskTokens(s).filter(t => tokenKind(t) !== '绝对化说法');
+  const parts = [];
+  if(key) parts.push(key);
+  toks.forEach(t => { if(!key.includes(t) && parts.indexOf(t) < 0) parts.push(t); });
+  if(!parts.length){
+    const compact = (clauses[0] || s).replace(/[的了在将已正等]+/g, '').slice(0, 12).trim();
+    if(compact) parts.push(compact);
+  }
+  let out = parts.slice(0, 4).join(' ');
+  if(out.length > 44) out = out.slice(0, 44).trim();
+  return out || '核实 原文';
+}
+function quickTargets(){
+  if(quick.mode === 'manual' && quick.manual){
+    return [{
+      text: quick.manual.text,
+      kind: '手动选择',
+      sentence: quick.manual.sentence,
+      start: quick.manual.start,
+      end: quick.manual.end
+    }];
+  }
+  return riskMatches(quick.raw).map(m => ({
+    text: m.text,
+    kind: m.kind,
+    sentence: sentenceAround(quick.raw, m.start, m.end),
+    start: m.start,
+    end: m.end
+  }));
+}
+function quickAllDone(){
+  if(quick.mode === 'manual') return !!quick.manual && !!quick.results.manual;
+  const ms = riskMatches(quick.raw);
+  return ms.length > 0 && ms.every((_, i) => !!quick.results[i]);
+}
+function setQuickToken(i){
+  const ms = riskMatches(quick.raw);
+  if(!ms.length) return false;
+  quick.mode = 'tokens';
+  quick.manual = null;
+  quick.tokenIndex = Math.max(0, Math.min(Number(i) || 0, ms.length - 1));
+  const saved = quick.results[quick.tokenIndex];
+  quick.verdict = saved ? saved.verdict : null;
+  quick.note = saved ? saved.note : '';
+  return true;
+}
+function setQuickManualByIndex(i){
+  const list = splitSentences(quick.raw);
+  const item = list[Number(i)];
+  if(!item) return false;
+  quick.mode = 'manual';
+  quick.manual = { text: item.text, sentence: item.sentence, start: item.start, end: item.end };
+  quick.tokenIndex = 0;
+  quick.verdict = null;
+  quick.note = '';
+  quick.results = {};
+  quick.currentResult = null;
+  return true;
+}
+function renderManualPreview(raw, manual){
+  const s = String(raw || '');
+  if(!manual || manual.start < 0 || manual.end > s.length) return esc(s);
+  return esc(s.slice(0, manual.start)) + '<mark class="risk picked">' + esc(s.slice(manual.start, manual.end)) + '</mark>' + esc(s.slice(manual.end));
+}
+function makeQuickResult(){
+  const ts = quickTargets();
+  if(!ts.length || !quick.verdict) return null;
+  const idx = quick.mode === 'manual' ? 0 : Math.max(0, Math.min(quick.tokenIndex, ts.length - 1));
+  const m = ts[idx];
+  const key = quick.mode === 'manual' ? 'manual' : idx;
+  const prev = quick.results[key];
+  const res = {
+    key: key,
+    mode: quick.mode,
+    index: idx,
+    total: ts.length,
+    token: m.text,
+    kind: m.kind,
+    sentence: m.sentence,
+    verdict: quick.verdict,
+    note: String(quick.note || '').trim(),
+    date: todayStr(),
+    no: (prev && prev.no) || ('QK-' + todayStr().replace(/\./g,'') + '-' + Math.floor(1000 + Math.random()*9000)),
+    historyId: (prev && prev.historyId) || ''
+  };
+  quick.results[key] = res;
+  quick.currentResult = res;
+  saveQuickHistory(res);
+  return res;
+}
+function quickCardText(res){
+  const pos = res.mode === 'manual' ? '所选说法' : '可疑点';
+  return [
+    '【AI口供 · 30秒快检结果卡】',
+    '日期：' + res.date,
+    pos + '：' + res.token + '（' + res.kind + '）',
+    '所在原句：' + res.sentence,
+    '我的判断：' + res.verdict,
+    '依据：' + (res.note || '未填写依据（未经核实）'),
+    '',
+    '仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。'
+  ].join('\n');
+}
+function copyTextWithFeedback(text, btn, idleLabel, doneLabel){
+  const finish = ok => {
+    btn.textContent = ok ? doneLabel : '复制失败，请长按复制';
+    btn.classList.toggle('copied', !!ok);
+    clearTimeout(copyTextWithFeedback.timer);
+    copyTextWithFeedback.timer = setTimeout(() => {
+      if(btn && btn.isConnected){ btn.textContent = idleLabel; btn.classList.remove('copied'); }
+    }, 1800);
+  };
+  const fallback = () => {
+    let ok = false;
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    finish(ok);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => finish(true)).catch(fallback);
+  }else{
+    fallback();
+  }
+}
+function saveQuickHistory(res){
+  const list = loadHistory();
+  if(!res.no) res.no = 'QK-' + todayStr().replace(/\./g,'') + '-' + Math.floor(1000 + Math.random()*9000);
+  const idx = res.historyId ? list.findIndex(h => h.id === res.historyId) : -1;
+  const id = idx >= 0 ? res.historyId : ('Q' + Date.now().toString(36) + '-' + Math.floor(1000 + Math.random()*9000));
+  res.historyId = id;
+  const entry = {
+    id: id,
+    savedAt: Date.now(),
+    kind: 'quick',
+    report: { type:'quick', no: res.no, date: res.date, quick: res }
+  };
+  if(idx >= 0) list[idx] = entry; else list.unshift(entry);
+  persistHistory(list);
+  return id;
+}
+function copyQuickCard(btn){
+  let res = quick.currentResult;
+  const hid = btn && btn.dataset ? btn.dataset.hid : '';
+  if(hid){
+    const entry = loadHistory().find(h => h.id === hid);
+    res = (entry && entry.report && entry.report.quick) ? entry.report.quick : null;
+  }
+  if(res) copyTextWithFeedback(quickCardText(res), btn, '复制结果卡', '已复制结果卡');
+}
+function searchKeywords(text){
+  const s = String(text || '').replace(/^据我所知[，,]?/, '').trim();
+  const parts = s.split(/[，,。；;！？!?]+/).map(x => x.trim()).filter(Boolean);
+  let head = parts.slice(0, 2).join(' ') || s;
+  if(head.length > 36) head = head.slice(0, 36);
+  const extra = [];
+  if(hasPercent(s)) extra.push('数据 来源');
+  if(hasDate(s) || hasTime(s)) extra.push('通知 原文');
+  if(!extra.length) extra.push('官方 来源');
+  return (head + ' ' + extra.join(' ')).replace(/\s+/g, ' ').trim();
+}
+function renderClaimTools(text){
+  const q = searchKeywords(text);
+  const enc = encodeURIComponent(q);
+  const tips = [];
+  if(hasDate(text)) tips.push('<div class="action-tip"><span class="tip-k">含日期</span><span>建议核对：活动通知原文/场地预约记录/负责人确认</span></div>');
+  if(hasPercent(text)) tips.push('<div class="action-tip"><span class="tip-k">含百分比</span><span>建议核对：原始数据出处/统计口径/时间范围</span></div>');
+  return `<div class="search-box">
+      <div class="search-k">核查检索词</div>
+      <div class="search-q">${esc(q)}</div>
+      <div class="search-actions">
+        <a class="search-link" href="https://www.baidu.com/s?wd=${enc}" target="_blank" rel="noopener noreferrer">百度搜索 ↗</a>
+        <a class="search-link" href="https://www.bing.com/search?q=${enc}" target="_blank" rel="noopener noreferrer">Bing 搜索 ↗</a>
+      </div>
+    </div>${tips.length ? `<div class="action-tips">${tips.join('')}</div>` : ''}`;
+}
+
+/* ---------- 报告快照 / Markdown / 历史档案 / 个人盲区 ---------- */
+function stepOf(c, id){
+  return (c && c.steps && c.steps[id]) ? c.steps[id] : { on:false, note:'' };
+}
+function claimEvidence(c){
+  const ev = (c && c.evidence) || {};
+  return {
+    url: String(ev.url || '').trim(),
+    quote: String(ev.quote || '').trim(),
+    date: String(ev.date || '').trim(),
+    stance: String(ev.stance || '').trim()
+  };
+}
+function safeUrl(u){
+  const s = String(u || '').trim();
+  return /^https?:\/\/[^\s]+$/i.test(s) ? s : '';
+}
+function hasEvidence(c){
+  const ev = claimEvidence(c);
+  return !!(ev.url || ev.quote || ev.date || ev.stance);
+}
+function renderReportEvidence(c){
+  const ev = claimEvidence(c);
+  if(!hasEvidence(c)){
+    return `<div class="rc-evidence empty">
+      <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>未填写</span></div>
+      <p class="rc-ev-none">未填写证据卡：本条未填写原始来源、引用片段、发布日期或证据倾向。</p>
+    </div>`;
+  }
+  const okUrl = safeUrl(ev.url);
+  let urlHtml = '<span class="rc-ev-url off">未填写</span>';
+  if(okUrl){
+    urlHtml = `<a class="rc-ev-url" href="${esc(okUrl)}" target="_blank" rel="noopener noreferrer">${esc(okUrl)}</a>`;
+  }else if(ev.url){
+    urlHtml = `<span class="rc-ev-url off">${esc(ev.url)}（非 http/https 链接）</span>`;
+  }
+  return `<div class="rc-evidence">
+    <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>${esc(ev.stance || '未标态度')}</span></div>
+    <div class="rc-ev-row"><span class="k">对应说法</span><span class="v"><b>${esc(c.text || '')}</b></span></div>
+    <div class="rc-ev-row"><span class="k">证据倾向</span><span class="v">${esc(ev.stance || '未标注')}</span></div>
+    <div class="rc-ev-row"><span class="k">发布日期</span><span class="v">${esc(ev.date || '未填')}</span></div>
+    <div class="rc-ev-row"><span class="k">引用片段</span><span class="v">${ev.quote ? '“' + esc(ev.quote) + '”' : '未填'}</span></div>
+    <div class="rc-ev-row"><span class="k">原始来源</span><span class="v">${urlHtml}</span></div>
+  </div>`;
+}
+function snapshotClaim(c){
+  const steps = {};
+  METHODS.forEach(m => {
+    const st = stepOf(c, m.id);
+    steps[m.id] = { on: !!st.on, note: st.note || '' };
+  });
+  const ev = claimEvidence(c);
+  return {
+    text: c.text, conf: c.conf, verdict: c.verdict, errorType: c.errorType, steps,
+    evidence: { url: ev.url, quote: ev.quote, date: ev.date, stance: ev.stance }
+  };
+}
+function makeReportModel(){
+  return {
+    no: tool.reportNo,
+    date: todayStr(),
+    source: (tool.source || '').trim(),
+    claims: tool.claims.map(snapshotClaim)
+  };
+}
+function buildReportMarkdown(model){
+  const m = model || {};
+  const claims = Array.isArray(m.claims) ? m.claims : [];
+  const totalSteps = claims.length * 5;
+  let doneSteps = 0;
+  claims.forEach(c => { doneSteps += METHODS.filter(x => stepOf(c, x.id).on).length; });
+  const judged = claims.filter(c => c.verdict).length;
+  const lines = [];
+  lines.push('# 自带口供 · 鉴定报告');
+  lines.push('');
+  lines.push('- 报告编号：' + (m.no || ''));
+  lines.push('- 日期：' + (m.date || ''));
+  lines.push('- 来源 AI：' + ((m.source || '').trim() || '未填'));
+  lines.push('- 说法：' + claims.length + ' 条');
+  lines.push('- 已查证步骤：' + doneSteps + ' / ' + totalSteps);
+  lines.push('- 已裁决：' + judged + ' / ' + claims.length);
+  lines.push('');
+  lines.push('> 本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。');
+  lines.push('');
+  claims.forEach((c, i) => {
+    const done = METHODS.filter(x => stepOf(c, x.id).on).length;
+    const confLabel = (c.conf !== null && c.conf !== undefined && CONF[c.conf]) ? CONF[c.conf] : '未标';
+    lines.push('## 说法 ' + pad2(i + 1));
+    lines.push('');
+    lines.push('**说法：** ' + (c.text || ''));
+    lines.push('');
+    lines.push('- 置信度：' + confLabel);
+    lines.push('- 查证完成度：' + done + '/5');
+    lines.push('- 裁决：' + (c.verdict || '未裁决'));
+    lines.push('- 错因：' + (c.errorType || '无'));
+    lines.push('');
+    METHODS.forEach(x => {
+      const st = stepOf(c, x.id);
+      const note = String(st.note || '').replace(/\s+/g, ' ').trim();
+      const val = st.on ? ('已查证' + (note ? '：' + note : '')) : '未查证';
+      lines.push('- ' + x.name + '：' + val);
+    });
+    const ev = claimEvidence(c);
+    lines.push('');
+    lines.push('### 证据卡');
+    if(!hasEvidence(c)){
+      lines.push('- 未填写证据卡');
+    }else{
+      lines.push('- 证据倾向：' + (ev.stance || '未标注'));
+      lines.push('- 发布日期：' + (ev.date || '未填'));
+      lines.push('- 引用片段：' + (ev.quote ? '“' + ev.quote.replace(/\s+/g, ' ') + '”' : '未填'));
+      const okUrl = safeUrl(ev.url);
+      if(okUrl) lines.push('- 原始来源：<' + okUrl + '>');
+      else lines.push('- 原始来源：' + (ev.url || '未填'));
+    }
+    if(done === 0 && c.verdict === '可信'){
+      lines.push('');
+      lines.push('> 未完成查证步骤，此结论仅供参考。');
+    }
+    lines.push('');
+  });
+  lines.push('---');
+  lines.push('正式版案例全部来自真实记录，不编造。');
+  return lines.join('\n');
+}
+function loadHistory(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(h => h && h.id && h.report && (Array.isArray(h.report.claims) || h.report.type === 'quick' || !!h.report.quick));
+  }catch(e){ return []; }
+}
+function persistHistory(list){
+  try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_LIMIT))); }catch(e){}
+}
+function emptyBlindStats(){
+  const o = { reports: 0 };
+  METHODS.forEach(m => { o[m.id] = 0; });
+  return o;
+}
+function loadBlindStats(){
+  const o = emptyBlindStats();
+  try{
+    const raw = JSON.parse(localStorage.getItem(BLIND_KEY) || '{}');
+    if(raw && typeof raw === 'object'){
+      o.reports = Number(raw.reports) || 0;
+      METHODS.forEach(m => { o[m.id] = Number(raw[m.id]) || 0; });
+    }
+  }catch(e){}
+  return o;
+}
+function persistBlindStats(stats){
+  try{ localStorage.setItem(BLIND_KEY, JSON.stringify(stats)); }catch(e){}
+}
+function blindTop(stats){
+  const s = stats || loadBlindStats();
+  const max = Math.max.apply(null, METHODS.map(m => Number(s[m.id]) || 0));
+  if(max <= 0) return null;
+  const tops = METHODS.filter(m => (Number(s[m.id]) || 0) === max);
+  return { ids: tops.map(m => m.id), names: tops.map(m => m.name), count: max, stats: s };
+}
+function recordReportMeta(model){
+  const stats = loadBlindStats();
+  model.claims.forEach(c => {
+    METHODS.forEach(m => { if(!stepOf(c, m.id).on) stats[m.id] += 1; });
+  });
+  stats.reports += 1;
+  persistBlindStats(stats);
+}
+function saveReportToHistory(model){
+  const list = loadHistory();
+  const entry = {
+    id: 'H' + Date.now().toString(36) + '-' + Math.floor(1000 + Math.random() * 9000),
+    savedAt: Date.now(),
+    report: model
+  };
+  list.unshift(entry);
+  persistHistory(list);
+  recordReportMeta(model);
+  tool.historyId = entry.id;
+  return entry;
+}
+function activeReportModel(){
+  if(state.phase === 'tool-history-detail') return tool.historyView;
+  return tool.report || makeReportModel();
+}
+function copyReportMd(btn){
+  const model = activeReportModel();
+  if(!model) return;
+  const md = buildReportMarkdown(model);
+  const finish = ok => {
+    btn.textContent = ok ? '已复制 Markdown' : '复制失败，请长按复制';
+    btn.classList.toggle('copied', !!ok);
+    clearTimeout(copyReportMd.timer);
+    copyReportMd.timer = setTimeout(() => {
+      const b = document.querySelector('[data-act="copy-md"]');
+      if(b){ b.textContent = '复制为 Markdown'; b.classList.remove('copied'); }
+    }, 1800);
+  };
+  const fallback = () => {
+    let ok = false;
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    finish(ok);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(md).then(() => finish(true)).catch(fallback);
+  }else{
+    fallback();
+  }
+}
+
+/* ---------- 小工具 ---------- */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtClock(sec){
+  sec = Math.max(0, sec);
+  return Math.floor(sec/60) + ':' + pad2(sec%60);
+}
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate());
+}
+function makeReportNo(){
+  const r = Math.floor(1000 + Math.random()*9000);
+  return 'AI-' + todayStr().replace(/\./g,'') + '-' + r;
+}
+
+/* ---------- 抽题：每局强制 1 可信 + 1 半真 + 1 胡说 ---------- */
+function buildOrder(){
+  if(state.round === 1){
+    const fixed = shuffle(CASES.filter(c => c.firstRound));
+    fixed.forEach(c => state.usedIds.add(c.id));
+    return fixed;
+  }
+  const picks = ['credible','mixed','false'].map(pickByGroup);
+  return shuffle(picks);
+}
+function pickByGroup(group){
+  let pool = CASES.filter(c => c.group === group && !state.usedIds.has(c.id));
+  if(!pool.length){
+    state.usedIds = new Set(state.order.map(c => c.id));
+    pool = CASES.filter(c => c.group === group && !state.usedIds.has(c.id));
+  }
+  const c = pool[Math.floor(Math.random()*pool.length)];
+  state.usedIds.add(c.id);
+  return c;
+}
+
+/* ---------- 计时：90 秒一局，揭晓复盘时暂停 ---------- */
+function startClock(){
+  state.left = RULES.seconds;
+  state.endAt = Date.now() + state.left*1000;
+  clearInterval(state.timerId);
+  state.timerId = setInterval(tick, 200);
+  paintClock();
+}
+function tick(){
+  state.left = Math.max(0, Math.ceil((state.endAt - Date.now())/1000));
+  paintClock();
+  if(state.left <= 0){
+    clearInterval(state.timerId);
+    state.timerId = null;
+    endGame(true);
+  }
+}
+function pauseClock(){
+  if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+  if(state.endAt){
+    state.left = Math.max(0, Math.ceil((state.endAt - Date.now())/1000));
+    state.endAt = 0;
+  }
+  paintClock();
+}
+function resumeClock(){
+  if(state.timerId || state.left <= 0) return;
+  state.endAt = Date.now() + state.left*1000;
+  state.timerId = setInterval(tick, 200);
+  paintClock();
+}
+function paintClock(){
+  const clock = $('#clock');
+  if(!clock) return;
+  clock.textContent = fmtClock(state.left);
+  clock.classList.toggle('warn', state.left <= 20);
+}
+
+/* ---------- 画面切换 ---------- */
+function paint(html){
+  const y = window.scrollY;
+  mainEl().innerHTML = html;
+  window.scrollTo(0, y);
+}
+function render(){
+  updateHeader();
+  if(state.phase === 'home'){
+    paint(renderHome());
+    window.scrollTo(0,0);
+  }else if(state.phase.indexOf('tool-') === 0){
+    paint(renderTool());
+  }else if(state.phase === 'quick-pick'){
+    paint(renderQuickPick());
+  }else if(state.phase === 'quick-check'){
+    paint(renderQuickCheck());
+  }else if(state.phase === 'quick-result'){
+    paint(renderQuickResult());
+  }else if(state.phase === 'case'){
+    paint(renderCase());
+  }else if(state.phase === 'reveal'){
+    paint(renderReveal());
+    window.scrollTo(0,0);
+  }else if(state.phase === 'report'){
+    paint(renderReport());
+    window.scrollTo(0,0);
+  }
+}
+function updateHeader(){
+  const bar = $('#topbar');
+  if(!bar) return;
+  if(state.phase !== 'case' && state.phase !== 'reveal'){
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  $('#caseNo').textContent = '案卷 ' + pad2(state.idx+1) + '/' + pad2(state.order.length);
+  $('#budgetLabel').textContent = '经费 ' + state.budget;
+  let tag = '直觉阶段';
+  if(state.cur && state.cur.revealed) tag = '已揭晓';
+  else if(state.cur && state.cur.confidence !== null) tag = '调查阶段';
+  $('#caseTag').textContent = tag;
+  paintClock();
+}
+
+/* ---------- 首页：直接实测界面（30秒快检为主，闯关/历史为次级入口） ---------- */
+function renderHome(){
+  const historyCount = loadHistory().length;
+  const tokens = riskTokens(quick.raw);
+  const canQuick = !!quick.raw.trim() && tokens.length > 0;
+  return `
+  <section class="screen home">
+    <div class="topline">CASE FILE · AI口供鉴定科</div>
+    <h1 class="home-title home-title-sm">AI说什么，先贴上来。</h1>
+    <p class="home-lead">自动圈出日期、百分比、带单位的数字和绝对化说法，30 秒先查最可疑的一处。</p>
+
+    <label class="field-label" for="homePaste">AI 回答原文</label>
+    <textarea id="homePaste" class="paper-input home-paste" spellcheck="false" placeholder="把 AI 的回答整段粘贴到这里">${esc(quick.raw)}</textarea>
+    <div id="homeRiskZone">${renderRiskZone(quick.raw, true, -1)}</div>
+    <p class="home-quick-hint" id="homeQuickHint">${homeQuickHint()}</p>
+
+    <button class="btn btn-primary home-cta" data-act="quick-start" ${canQuick?'':'disabled'}>30秒快速鉴定</button>
+    <button class="home-manual-btn" data-act="manual-open" ${quick.raw.trim()?'':'disabled'}>手动选择任意说法 →</button>
+    <button class="campus-entry" data-act="demo-load">
+      <span class="campus-tag">演示</span>
+      <span class="campus-body"><b>校园通知核查 · 一键载入示例</b><small>公益示例：带错误日期的 AI 虚构通知，可直接开始快检</small></span>
+      <span class="arrow">→</span>
+    </button>
+    <button class="home-deep-link" data-act="tool-open">想逐条查证？用五步深度查证 →</button>
+
+    <div class="home-secondary">
+      <button class="quiz-entry" data-act="quiz-open">
+        <span>闯关训练：${CASES.length}条真实案例练手</span><span class="arrow">→</span>
+      </button>
+      <button class="history-entry" data-act="history-open">
+        <span>历史鉴定档案</span><span class="h-meta">${historyCount ? historyCount + ' 份' : '暂无记录'} <span class="arrow">→</span></span>
+      </button>
+    </div>
+    <div class="case-note">正式版案例全部来自真实记录，不编造。</div>
+    <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
+    <div class="home-foot">离线运行 · 不联网 · 不上传你粘贴的文本</div>
+  </section>`;
+}
+
+/* ---------- 30秒快速鉴定 ---------- */
+function renderQuickPick(){
+  const sents = splitSentences(quick.raw);
+  return `
+  <section class="screen">
+    <div class="tool-head">
+      <button class="back-btn" data-act="home">← 返回修改</button>
+      <span class="step-dots"><b>30秒快速鉴定</b></span>
+    </div>
+    <h2 class="tool-title">手动选择任意说法</h2>
+    <p class="tool-sub">没有高亮也能查：点一句最想核实的说法，直接进入快检。</p>
+
+    <div class="quick-manual-list">
+      ${sents.length
+        ? sents.map((s, i) => `<button class="quick-manual-item" data-act="manual-pick" data-i="${i}">
+            <span class="qm-no">说法 ${pad2(i+1)}</span>
+            <span class="qm-text">${esc(s.text)}</span>
+          </button>`).join('')
+        : '<div class="empty-history">还没有可选的句子，请先返回粘贴一段文字。</div>'}
+    </div>
+
+    <p class="boundary">只核查你选中的这一句，不展开五步；工具不自动判定真假。</p>
+  </section>`;
+}
+
+function renderQuickCheck(){
+  const targets = quickTargets();
+  if(!targets.length) return renderHome();
+  const isManual = quick.mode === 'manual' && !!quick.manual;
+  const ms = isManual ? [] : riskMatches(quick.raw);
+  const idx = isManual ? 0 : Math.max(0, Math.min(quick.tokenIndex, targets.length - 1));
+  quick.tokenIndex = idx;
+  const m = targets[idx];
+  const sentence = m.sentence || sentenceAround(quick.raw, m.start, m.end);
+  const defaultQ = extractQuickKeywords(sentence);
+  const tkey = quickTargetKey();
+  if(quick.queryFor !== tkey){
+    quick.query = defaultQ;
+    quick.queryFor = tkey;
+  }
+  quick.queryDefault = defaultQ;
+  const qRaw = quick.query || '';
+  const enc = encodeURIComponent(qRaw.trim() || defaultQ);
+  const previewHtml = isManual
+    ? renderManualPreview(quick.raw, quick.manual)
+    : renderRiskPreview(quick.raw, true, idx);
+  const chipsHtml = isManual
+    ? `<div class="quick-chips"><button class="quick-chip sel" data-act="manual-open">手动选择<span>重选一句</span></button></div>`
+    : `<div class="quick-chips">
+        ${ms.map((mm, i) => `<button class="quick-chip ${i===idx?'sel':''}" data-act="quick-token" data-i="${i}">${esc(mm.text)}<span>${esc(mm.kind)}${quick.results[i] ? ' · 已查' : ''}</span></button>`).join('')}
+      </div>`;
+  return `
+  <section class="screen">
+    <div class="tool-head">
+      <button class="back-btn" data-act="home">← 返回修改</button>
+      <span class="step-dots"><b>30秒快速鉴定</b></span>
+    </div>
+    <h2 class="tool-title">先查这一处</h2>
+    <p class="tool-sub">${isManual ? '你手动选中了一句；只查这一句，不展开五步。' : '点圈出的任意一处可切换；只查这一处，不展开五步。'}</p>
+
+    <div class="quick-paper-head"><span>${isManual ? '原回答 · 手动选择' : '原回答 · 可疑点 ' + pad2(idx+1) + ' / ' + pad2(targets.length)}</span><span>${isManual ? '任意说法' : esc(m.kind)}</span></div>
+    <div class="risk-preview quick-paper">${previewHtml}</div>
+    ${chipsHtml}
+    <div class="quick-tip"><span class="tip-k">核查提示</span><span>${esc(quickTip(m))}</span></div>
+
+    <div class="search-box quick-search-box">
+      <label class="search-k" for="quickQuery">搜索关键词 · 可编辑</label>
+      <input id="quickQuery" class="ev-input quick-query" type="text" data-quick="query" value="${esc(qRaw)}" placeholder="${esc(defaultQ)}" autocomplete="off">
+      <div class="search-actions">
+        <a class="search-link" data-quick-engine="baidu" href="https://www.baidu.com/s?wd=${enc}" target="_blank" rel="noopener noreferrer">百度 · 搜索关键词 ↗</a>
+        <a class="search-link" data-quick-engine="bing" href="https://www.bing.com/search?q=${enc}" target="_blank" rel="noopener noreferrer">Bing · 搜索关键词 ↗</a>
+      </div>
+    </div>
+
+    <div class="phase-title">我的判断</div>
+    <div class="verdicts quick-verdicts">
+      ${['可信','有误','证据不足'].map(v => `<button class="verdict ${quick.verdict===v?'sel':''}" data-act="quick-verdict" data-v="${v}">${v}</button>`).join('')}
+    </div>
+
+    <label class="field-label" for="quickNote">一句依据（可空）</label>
+    <input id="quickNote" class="line-input quick-note" data-quick="note" value="${esc(quick.note)}" placeholder="例如：通知原文写的是 12 月 18 日">
+
+    <button class="btn btn-primary" style="margin-top:14px" data-act="quick-make" ${quick.verdict?'':'disabled'}>生成结果卡</button>
+    ${quick.verdict ? '' : '<p class="hint">先选一个判断，才能生成结果卡。</p>'}
+    <p class="boundary">本工具不自动判定真假，只帮你把最可疑的一处查清楚；未查证的部分仍需深度查证。</p>
+  </section>`;
+}
+
+function renderQuickResult(){
+  const res = quick.currentResult;
+  if(!res) return renderQuickCheck();
+  const allDone = quickAllDone();
+  const posLabel = res.mode === 'manual' ? '所选说法' : '可疑点 ' + pad2(res.index+1) + ' / ' + pad2(res.total);
+  const kindLabel = res.mode === 'manual' ? '手动选择' : res.kind;
+  const nextLabel = allDone ? '用五步深度查证' : '再查一处';
+  return `
+  <section class="screen">
+    <div class="tool-head">
+      <button class="back-btn" data-act="quick-edit">← 返回修改</button>
+      <span class="step-dots"><b>30秒快速鉴定</b></span>
+    </div>
+
+    <div class="paper report-head" style="margin-top:10px">
+      <div class="doc-head"><span class="mono">QUICK CHECK CARD</span><span class="tag">30秒快检</span></div>
+      <h2>AI口供 · 快检结果卡</h2>
+      <div class="report-meta">${esc(res.date)} · ${posLabel}</div>
+      <div class="report-stamp"><span class="stamp">已快检</span></div>
+    </div>
+
+    <div class="paper quick-result-card">
+      ${res.note ? '' : '<div class="quick-watermark" aria-hidden="true">未经核实</div>'}
+      <div class="rc-head"><span>${posLabel}</span><span>${esc(kindLabel)}</span></div>
+      <p class="quick-token-text">${esc(res.token)}</p>
+      <div class="quick-result-rows">
+        <div><span>所在原句</span><p>${esc(res.sentence)}</p></div>
+        <div><span>我的判断</span><p><b>${esc(res.verdict)}</b></p></div>
+        <div><span>依据</span><p>${esc(res.note || '未填写依据')}</p></div>
+      </div>
+      <div class="rc-warn">仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。</div>
+    </div>
+
+    ${allDone ? `<div class="quick-all-done"><b>全部查完</b><span>${res.mode === 'manual' ? '所选说法已核查' : res.total + ' / ' + res.total + ' 处可疑点已核查'}，可继续用五步深度查证。</span></div>` : ''}
+
+    <div class="report-copy">
+      <button class="btn btn-primary btn-copy" data-act="quick-copy">复制结果卡</button>
+    </div>
+    <div class="tool-actions">
+      <button class="btn btn-ghost" data-act="home">返回修改</button>
+      <button class="btn btn-primary" data-act="quick-next">${nextLabel}</button>
+    </div>
+    <div class="foot-note">结果卡为纯文本，可粘贴到聊天或文档<br>未走五步深度查证，结论仅供参考。</div>
+  </section>`;
+}
+
+/* ---------- 自带口供查证 ---------- */
+function toolHead(step, label){
+  return `<div class="tool-head">
+    <button class="back-btn" data-act="tool-back">← 返回</button>
+    <span class="step-dots">STEP ${step} / 04 · <b>${label}</b></span>
+  </div>`;
+}
+function renderTool(){
+  if(state.phase === 'tool-paste') return renderToolPaste();
+  if(state.phase === 'tool-pick') return renderToolPick();
+  if(state.phase === 'tool-verify') return renderToolVerify();
+  if(state.phase === 'tool-history') return renderHistoryList();
+  if(state.phase === 'tool-history-detail'){
+    const entry = loadHistory().find(h => h.id === tool.historyId);
+    if(entry){
+      if(entry.report && entry.report.type === 'quick') return renderQuickHistoryDetail(entry);
+      tool.historyView = entry.report;
+      return renderToolReport(entry.report, { history:true });
+    }
+    return renderHistoryList();
+  }
+  return renderToolReport(tool.report || makeReportModel(), { history:false });
+}
+
+function renderToolPaste(){
+  const has = !!tool.raw.trim();
+  return `
+  <section class="screen">
+    ${toolHead('01','粘贴口供')}
+    <h2 class="tool-title">把它的原话贴进来</h2>
+    <p class="tool-sub">只在本机处理：不联网、不上传、不调用 AI。</p>
+
+    <label class="field-label" for="pasteBox">AI 回答原文</label>
+    <textarea id="pasteBox" class="paper-input" spellcheck="false" placeholder="把 AI 的回答整段粘贴到这里">${esc(tool.raw)}</textarea>
+    <div id="riskZone">${renderRiskZone(tool.raw)}</div>
+
+    <input id="sourceBox" class="line-input" placeholder="来源 AI（可不填，例如某助手 / 某模型）" value="${esc(tool.source)}">
+
+    <div class="row-actions">
+      <button class="btn btn-ghost" data-act="tool-clear">清空示例</button>
+      <button class="btn btn-primary" data-act="tool-to-pick" ${has?'':'disabled'}>下一步：挑说法</button>
+    </div>
+
+    <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
+  </section>`;
+}
+
+function renderSentenceList(){
+  const segs = splitSegments(tool.raw);
+  const full = tool.claims.length >= 5;
+  if(!segs.length){
+    return `<div class="claim-empty">原文太短，直接在下面手动输入一条说法。</div>`;
+  }
+  const rows = segs.map((s,i) => {
+    const added = tool.claims.some(c => c.text === s);
+    const dis = added || full;
+    return `<button class="sentence ${added?'added':''}" data-act="claim-pick" data-i="${i}" ${dis?'disabled':''}>
+      ${esc(s)}${added?'<span class="s-added">已加入</span>':''}
+    </button>`;
+  }).join('');
+  return `<div class="sentence-list">${rows}</div>`;
+}
+
+function renderToolPick(){
+  const n = tool.claims.length;
+  const full = n >= 5;
+  const cards = n
+    ? tool.claims.map((c,i) => `
+      <div class="claim-card">
+        <span class="cno">说法 ${pad2(i+1)}</span>
+        <p>${esc(c.text)}</p>
+        <button class="claim-del" data-act="claim-del" data-i="${i}">×</button>
+      </div>`).join('')
+    : `<p class="claim-empty">还没有说法。点上面的句子加入，或在下方手动输入。</p>`;
+
+  return `
+  <section class="screen">
+    ${toolHead('02','挑说法')}
+    <h2 class="tool-title">挑出可核验的说法</h2>
+    <p class="tool-sub">最多 5 条。一次只查一条，别把整段话当成一条。</p>
+
+    <div class="claim-index">
+      <span>已选 <b>${n} / 5</b></span>
+      <span>${full?'已达上限':'点句子加入'}</span>
+    </div>
+    ${renderSentenceList()}
+
+    <label class="field-label" for="claimInput">也可以手动输入一条</label>
+    <div class="claim-input-row">
+      <input id="claimInput" class="line-input" maxlength="120" placeholder="例如：12月17日有彩排">
+      <button class="btn btn-ghost" data-act="claim-add" ${full?'disabled':''}>添加</button>
+    </div>
+
+    <div class="claim-list">${cards}</div>
+
+    <div class="tool-actions">
+      <button class="btn btn-ghost" data-act="tool-back">上一步</button>
+      <button class="btn btn-primary" data-act="tool-to-verify" ${n?'':'disabled'}>开始逐条查证</button>
+    </div>
+    ${n ? '' : '<p class="hint">先加入至少一条说法，才能开始查证。</p>'}
+    <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
+  </section>`;
+}
+
+function renderToolVerify(){
+  const total = tool.claims.length;
+  const i = Math.min(tool.idx, total-1);
+  const c = tool.claims[i];
+  if(!c) return renderToolPick();
+
+  const done = METHODS.filter(m => c.steps[m.id].on).length;
+  const locked = c.conf !== null;
+  const confHtml = CONF.map((v,k) => `
+    <button class="${c.conf===k?'sel':''}" data-act="t-conf" data-v="${k}" ${locked?'disabled':''}>
+      <b>${v}</b><span>${['基本没问题','像是有点问题','大概率胡说'][k]}</span>
+    </button>`).join('');
+
+  const blind = blindTop();
+  const stepsHtml = METHODS.map(m => {
+    const st = c.steps[m.id];
+    const isFocus = blind && blind.ids.indexOf(m.id) >= 0;
+    return `<div class="step ${st.on?'on':''}">
+      <div class="step-top" data-act="t-step" data-step="${m.id}">
+        <span class="step-check"></span>
+        <span class="step-name">${m.name}</span>
+        ${isFocus ? '<span class="step-focus">重点提醒</span>' : ''}
+        <span class="step-state">${st.on?'已查证':'未查证'}</span>
+      </div>
+      <input class="step-note" data-note="${m.id}" value="${esc(st.note)}" placeholder="一句证据备注或来源链接（可空）">
+    </div>`;
+  }).join('');
+
+  const errLocked = c.verdict === '可信' || c.verdict === '证据不足';
+  const needErr = c.verdict === '半真半假' || c.verdict === '胡说';
+  const noVerdict = !c.verdict;
+  const errHtml = ERROR_TYPES.map(t => {
+    const dis = noVerdict || errLocked || (t === '无' && needErr);
+    return `<button class="chip ${c.errorType===t?'sel':''}" data-act="t-error" data-v="${t}" ${dis?'disabled':''}>${t}</button>`;
+  }).join('');
+  const errHint = errLocked
+    ? '裁决为「' + c.verdict + '」，错因已锁定为「无」，不可再选其他错因。'
+    : (needErr && !c.errorType
+      ? '裁决为「' + c.verdict + '」，必须选一个错因。'
+      : (noVerdict ? '先选裁决，再选错因。' : ''));
+  const ev = claimEvidence(c);
+
+  const nextLabel = i+1 >= total ? '生成鉴定报告' : '下一条说法';
+  const ready = c.conf !== null && c.verdict !== null && c.errorType !== null
+    && (errLocked ? c.errorType === '无' : c.errorType !== '无');
+
+  if(c.conf === null){
+    return `
+    <section class="screen">
+      ${toolHead('03','逐条查证')}
+      <div class="claim-index">
+        <span>说法 <b>${pad2(i+1)}</b> / ${pad2(total)}</span>
+        <span>先标直觉</span>
+      </div>
+      <div class="paper claim-paper">
+        <p class="rc-text">${esc(c.text)}</p>
+      </div>
+      ${renderClaimTools(c.text)}
+      <div class="phase-title">第一步 · 凭直觉标置信度</div>
+      <div class="conf">${confHtml}</div>
+      <p class="hint">标完置信度，五步查证清单和裁决才会出现。直觉先锁定，再去查。</p>
+      <div class="tool-actions">
+        <button class="btn btn-ghost" data-act="t-prev" ${i===0?'disabled':''}>上一条</button>
+      </div>
+      <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
+    </section>`;
+  }
+
+  return `
+  <section class="screen">
+    ${toolHead('03','逐条查证')}
+    <div class="claim-index">
+      <span>说法 <b>${pad2(i+1)}</b> / ${pad2(total)}</span>
+      <span>${done}/5 已查证</span>
+    </div>
+
+    <div class="paper claim-paper">
+      <p class="rc-text">${esc(c.text)}</p>
+    </div>
+    ${renderClaimTools(c.text)}
+
+    <div class="phase-title">第一步 · 凭直觉标置信度 <span class="lock-badge">已锁定</span></div>
+    <div class="conf">${confHtml}</div>
+
+    <div class="phase-title">第二步 · 五步查证</div>
+    ${blind ? `<div class="blind-tip"><b>盲区提醒</b> 你最常漏查「${blind.names.join(' / ')}」，这次优先把它勾上。</div>` : ''}
+    <div class="steps">${stepsHtml}</div>
+    <div class="step-sum">已查证 ${done}/5 · 没勾的步骤一律记为“未查证”</div>
+
+    <div class="phase-title">证据卡 · 记录原始证据</div>
+    <div class="ev-card">
+      <label class="ev-field">
+        <span class="ev-label">原始来源链接</span>
+        <input class="ev-input" type="url" inputmode="url" data-ev="url" value="${esc(ev.url)}" placeholder="https://...">
+      </label>
+      <label class="ev-field">
+        <span class="ev-label">引用片段</span>
+        <textarea class="ev-input ev-quote" data-ev="quote" rows="2" placeholder="粘贴关键原句">${esc(ev.quote)}</textarea>
+      </label>
+      <label class="ev-field">
+        <span class="ev-label">发布日期</span>
+        <input class="ev-input" type="date" data-ev="date" value="${esc(ev.date)}">
+      </label>
+      <div class="ev-field">
+        <span class="ev-label">这条证据对说法的态度</span>
+        <div class="ev-stance">
+          ${EVIDENCE_STANCES.map(v => `<button class="chip ${ev.stance===v?'sel':''}" data-act="t-stance" data-v="${v}">${v}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-title">第三步 · 裁决</div>
+    <div class="verdicts verdicts-4">
+      ${TOOL_VERDICTS.map(v => `<button class="verdict ${c.verdict===v?'sel':''}" data-act="t-verdict" data-v="${v}">${v}</button>`).join('')}
+    </div>
+    <div class="field-label">错因（单选）</div>
+    <div class="chip-group">${errHtml}</div>
+    ${errHint ? `<div class="chip-hint">${errHint}</div>` : ''}
+
+    <div class="tool-actions">
+      <button class="btn btn-ghost" data-act="t-prev" ${i===0?'disabled':''}>上一条</button>
+      <button class="btn btn-primary" data-act="t-next" ${ready?'':'disabled'}>${nextLabel}</button>
+    </div>
+    <p class="hint">置信度和裁决都选了才能继续；查证步骤可以一条不查，但报告会标注“未查证”。<br>半真半假 = 主体成立，但至少一处事实错误。</p>
+    <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
+  </section>`;
+}
+
+function renderHistoryList(){
+  const list = loadHistory();
+  const stats = loadBlindStats();
+  const top = blindTop(stats);
+  const blindText = stats.reports === 0
+    ? '完成一次自带口供查证后，这里会记录你最常漏查的步骤。'
+    : (top ? '最常漏查：' + top.names.join(' / ') + '（累计 ' + top.count + ' 次未查）' : '已保存的报告里五步都查过，没有漏查记录。');
+  const bars = stats.reports
+    ? '<div class="blind-bars">' + METHODS.map(m => `<span class="blind-chip ${top && top.ids.indexOf(m.id) >= 0 ? 'top' : ''}">${m.name} 漏查 ${stats[m.id] || 0}</span>`).join('') + '</div>'
+    : '';
+  const items = list.length
+    ? list.map(h => {
+        const r = h.report || {};
+        if(r.type === 'quick' || r.quick){
+          const q = r.quick || {};
+          return `<div class="history-item">
+            <button class="history-main" data-act="history-view" data-id="${esc(h.id)}">
+              <div class="hi-top"><span>${esc(r.no || q.no || '')}</span><span>${esc(q.date || r.date || '')}</span></div>
+              <div class="hi-title">30秒快检 · ${esc(q.verdict || '')} · ${esc(q.kind === '手动选择' ? '手动选择' : (q.kind || '可疑点'))}</div>
+              <div class="hi-sub">${esc(q.token || '')}${q.note ? ' · ' + esc(q.note) : ' · 未经核实'}</div>
+            </button>
+            <button class="hi-del" data-act="history-del" data-id="${esc(h.id)}">删除</button>
+          </div>`;
+        }
+        const claims = Array.isArray(r.claims) ? r.claims : [];
+        const first = claims[0] ? claims[0].text : '';
+        return `<div class="history-item">
+          <button class="history-main" data-act="history-view" data-id="${esc(h.id)}">
+            <div class="hi-top"><span>${esc(r.no || '')}</span><span>${esc(r.date || '')}</span></div>
+            <div class="hi-title">${claims.length} 条说法 · ${esc(r.source || '来源 AI 未填')}</div>
+            <div class="hi-sub">${esc(first)}</div>
+          </button>
+          <button class="hi-del" data-act="history-del" data-id="${esc(h.id)}">删除</button>
+        </div>`;
+      }).join('')
+    : '<div class="empty-history">还没有历史报告。完成一次自带口供查证后，报告会自动保存在这台设备上。</div>';
+  return `
+  <section class="screen">
+    <div class="tool-head">
+      <button class="back-btn" data-act="home">← 返回首页</button>
+      <span class="step-dots"><b>仅保存在本机</b></span>
+    </div>
+    <h2 class="tool-title">历史鉴定档案</h2>
+    <p class="tool-sub">查看历史不会重复保存；删除只影响这台设备上的记录。</p>
+
+    <div class="blind-block">
+      <h3>个人盲区档案</h3>
+      <p>${blindText}</p>
+      ${bars}
+    </div>
+
+    <div class="history-list">${items}</div>
+    <p class="boundary">历史报告保存在浏览器 localStorage 中，不上传、不联网。</p>
+  </section>`;
+}
+
+function renderQuickHistoryDetail(entry){
+  const r = entry.report || {};
+  const q = r.quick || {};
+  const posLabel = q.mode === 'manual' ? '所选说法' : ('可疑点 ' + pad2((q.index || 0) + 1) + ' / ' + pad2(q.total || 1));
+  const kindLabel = q.mode === 'manual' ? '手动选择' : (q.kind || '');
+  return `
+  <section class="screen">
+    <div class="tool-head">
+      <button class="back-btn" data-act="history-open">← 返回历史档案</button>
+      <span class="step-dots"><b>快检历史存档</b></span>
+    </div>
+
+    <div class="paper report-head" style="margin-top:10px">
+      <div class="doc-head"><span class="mono">QUICK CHECK CARD</span><span class="tag">历史存档</span></div>
+      <h2>AI口供 · 快检结果卡</h2>
+      <div class="report-meta">${esc(r.no || q.no || '')}<br>${esc(q.date || r.date || '')} · ${posLabel}</div>
+      <div class="report-stamp"><span class="stamp">已快检</span></div>
+    </div>
+
+    <div class="paper quick-result-card">
+      ${q.note ? '' : '<div class="quick-watermark" aria-hidden="true">未经核实</div>'}
+      <div class="rc-head"><span>${posLabel}</span><span>${esc(kindLabel)}</span></div>
+      <p class="quick-token-text">${esc(q.token || '')}</p>
+      <div class="quick-result-rows">
+        <div><span>所在原句</span><p>${esc(q.sentence || '')}</p></div>
+        <div><span>我的判断</span><p><b>${esc(q.verdict || '')}</b></p></div>
+        <div><span>依据</span><p>${esc(q.note || '未填写依据')}</p></div>
+      </div>
+      <div class="rc-warn">仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。</div>
+    </div>
+
+    <div class="report-copy">
+      <button class="btn btn-primary btn-copy" data-act="quick-copy" data-hid="${esc(entry.id)}">复制结果卡</button>
+    </div>
+    <div class="tool-actions">
+      <button class="btn btn-ghost" data-act="history-del" data-id="${esc(entry.id)}">删除记录</button>
+      <button class="btn btn-primary" data-act="history-open">返回历史档案</button>
+    </div>
+    <div class="foot-note">本页为历史存档，查看不会重复写入。<br>未走五步深度查证，结论仅供参考。</div>
+  </section>`;
+}
+
+function renderToolReport(report, opts){
+  const isHistory = !!(opts && opts.history);
+  const model = report || tool.report || makeReportModel();
+  const claims = Array.isArray(model.claims) ? model.claims : [];
+  const totalSteps = claims.length * 5;
+  const doneSteps = claims.reduce((s,c) => s + METHODS.filter(m => stepOf(c, m.id).on).length, 0);
+  const judged = claims.filter(c => c.verdict).length;
+
+  const blocks = claims.map((c,i) => {
+    const done = METHODS.filter(m => stepOf(c, m.id).on).length;
+    const notes = METHODS.map(m => {
+      const st = stepOf(c, m.id);
+      const note = String(st.note || '').trim();
+      const txt = st.on ? (note || '已查证 · 无备注') : '未查证';
+      return `<div class="rc-note ${st.on?'':'off'}">
+        <span class="n-k">${m.name}</span><span class="n-v">${esc(txt)}</span>
+      </div>`;
+    }).join('');
+    const consistency = done === 0 && c.verdict === '可信';
+    const warnHtml = consistency
+      ? '<div class="rc-warn">未完成查证步骤，此结论仅供参考。</div>'
+      : (done < 5 ? `<div class="rc-warn">有 ${5-done} 步未查证，这条裁决仅供参考。</div>` : '');
+    return `<div class="paper report-claim">
+      <div class="rc-head"><span>说法 ${pad2(i+1)}</span><span>${done}/5 已查证</span></div>
+      <p class="rc-text">${esc(c.text || '')}</p>
+      <div class="rc-meta">
+        <div><span>直觉</span><b>${(c.conf !== null && c.conf !== undefined && CONF[c.conf]) ? CONF[c.conf] : '未标'}</b></div>
+        <div><span>完成度</span><b>${done}/5</b></div>
+        <div><span>裁决</span><b>${esc(c.verdict || '未裁决')}</b></div>
+      </div>
+      ${c.errorType ? `<div class="rc-none">错因：${esc(c.errorType)}</div>` : ''}
+      <div class="rc-notes">${notes}</div>
+      ${renderReportEvidence(c)}
+      ${warnHtml}
+    </div>`;
+  }).join('');
+
+  const headHtml = isHistory
+    ? `<div class="tool-head">
+        <button class="back-btn" data-act="history-open">← 返回历史档案</button>
+        <span class="step-dots"><b>历史报告</b></span>
+      </div>`
+    : toolHead('04','鉴定报告');
+
+  const actionsHtml = isHistory
+    ? `<div class="tool-actions">
+        <button class="btn btn-ghost" data-act="history-del" data-id="${esc(tool.historyId)}">删除记录</button>
+        <button class="btn btn-primary" data-act="history-open">返回历史档案</button>
+      </div>`
+    : `<div class="tool-actions">
+        <button class="btn btn-ghost" data-act="home">返回首页</button>
+        <button class="btn btn-primary" data-act="tool-reset">重新查证</button>
+      </div>`;
+
+  return `
+  <section class="screen">
+    ${headHtml}
+
+    <div class="paper report-head" style="margin-top:14px">
+      <div class="doc-head"><span class="mono">SELF-CHECK REPORT</span><span class="tag">${isHistory ? '历史存档' : '本地生成'}</span></div>
+      <h2>自带口供 · 鉴定报告</h2>
+      <div class="report-meta">${esc(model.no || '')}<br>${esc(model.date || '')} · ${esc((model.source || '').trim() || '来源 AI 未填')}</div>
+      <div class="report-stamp"><span class="stamp big">已鉴定</span></div>
+    </div>
+
+    <div class="report-summary">
+      <div class="summary-line"><span>说法</span><b>${claims.length} 条</b></div>
+      <div class="summary-line"><span>已查证步骤</span><b>${doneSteps} / ${totalSteps}</b></div>
+      <div class="summary-line"><span>已裁决</span><b>${judged} / ${claims.length}</b></div>
+    </div>
+
+    ${blocks}
+
+    <div class="report-copy">
+      <button class="btn btn-ghost btn-copy" data-act="copy-md">复制为 Markdown</button>
+    </div>
+    ${actionsHtml}
+    <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
+    <div class="foot-note">长按本页截图即可保存报告<br>${isHistory ? '本页为历史存档，查看不会重复写入。' : '已自动存入历史鉴定档案，只保存在本机。'}</div>
+  </section>`;
+}
+
+/* ---------- 案件中：直觉 → 调查 → 裁决 ---------- */
+function quizHomeBar(){
+  return `<div class="quiz-home-row"><button class="back-btn" data-act="quiz-home">← 返回首页</button><span class="quiz-home-note">返回将结束当前局</span></div>`;
+}
+function renderCase(){
+  const c = state.cur, d = c.case;
+  const used = c.probes.length;
+
+  const who = d.sourceType === '误解型' ? '说法来源：' : '提出者：';
+  const dossier = `
+    <div class="dossier">
+      <div class="doc-head"><span class="mono">案卷 ${d.id}</span><span class="tag">${d.sourceType}</span></div>
+      <div class="meta">${d.scene} · ${who}${d.speaker}</div>
+      <blockquote class="claim">${d.claim}</blockquote>
+    </div>`;
+
+  if(c.confidence === null){
+    return `
+    <section class="screen">
+      ${quizHomeBar()}
+      ${dossier}
+      <div class="phase-title">第一步 · 凭直觉，你信几分</div>
+      <div class="conf">
+        <button data-act="conf" data-v="0"><b>信</b><span>基本没问题</span></button>
+        <button data-act="conf" data-v="1"><b>半信</b><span>像是有点问题</span></button>
+        <button data-act="conf" data-v="2"><b>不信</b><span>大概率胡说</span></button>
+      </div>
+      <div class="hint">标了就锁定。标得准返还经费，标错扣经费。</div>
+    </section>`;
+  }
+
+  const methodsHtml = METHODS.map(m => {
+    const done = c.probes.includes(m.id);
+    const poor = state.budget < m.cost;
+    const disabled = !done && (used >= RULES.maxProbes || poor);
+    let costText = m.cost + ' 点';
+    if(done) costText = '已查';
+    else if(poor) costText = '经费不足';
+    return `
+      <button class="method ${done?'done':''}" data-act="probe" data-id="${m.id}" ${disabled?'disabled':''}>
+        <span class="m-left">
+          <span class="m-name">${m.name}</span>
+          <span class="m-hint">${m.hint}</span>
+        </span>
+        <span class="m-cost">${costText}</span>
+      </button>`;
+  }).join('');
+
+  const eviHtml = c.probes.map(id => {
+    const m = METHODS.find(x => x.id === id);
+    return `<div class="evi ${id === state.lastProbe ? 'fresh' : ''}">
+      <span class="evi-k">${m.name}</span>${d.probes[id]}
+    </div>`;
+  }).join('');
+
+  const verdictHtml = TRUTH.map(v => `
+    <button class="verdict ${c.verdict===v?'sel':''}" data-act="verdict" data-v="${v}">${v}</button>
+  `).join('');
+
+  return `
+  <section class="screen">
+    ${quizHomeBar()}
+    ${dossier}
+    <div class="bar">
+      <span>核查经费 <b>${state.budget}</b> 点</span>
+      <span>已查 <b>${used}/${RULES.maxProbes}</b> 项</span>
+    </div>
+    <div class="phase-title">第二步 · 选 ${RULES.maxProbes} 种手段查证</div>
+    <div class="methods">${methodsHtml}</div>
+    ${eviHtml ? `<div class="evi-list">${eviHtml}</div>` : `<div class="evi-empty">还没有证据。别靠语气下判断。</div>`}
+    <div class="phase-title">第三步 · 裁决</div>
+    <div class="verdicts">${verdictHtml}</div>
+    <button class="btn btn-primary" data-act="submit" style="margin-top:12px" ${c.verdict?'':'disabled'}>提交裁决</button>
+    ${c.verdict ? '' : '<div class="hint">先选一个裁决，才能提交。</div>'}
+    <div class="hint">随时可以改判。提交后揭晓证据链，本份不再计时。</div>
+    <div class="hint">半真半假 = 主体成立，但至少一处事实错误。</div>
+  </section>`;
+}
+
+/* ---------- 揭晓：证据链 ---------- */
+function renderReveal(){
+  const c = state.cur, d = c.case;
+  const ok = c.verdict === d.verdict;
+  const confLabel = CONF[c.confidence];
+  const cal = c.calib;
+  const deltaText = (cal.money > 0 ? '+' : '') + cal.money;
+
+  const chainItem = (k, v) => `<div class="chain-item"><span class="k">${k}</span><p>${v}</p></div>`;
+
+  const note = d.context === '被提醒不确定'
+    ? '它被提醒过“不确定”，却仍写成了确定句。提醒不会让它不说错，只会让你多一分警觉。AI 在没人提醒时才最容易胡说。'
+    : 'AI 在没人提醒时才最容易胡说。语气越顺，越要先看它有没有出处。';
+
+  const last = state.idx + 1 >= state.order.length;
+
+  return `
+  <section class="screen">
+    ${quizHomeBar()}
+    <div class="dossier verdict-card">
+      <div class="doc-head"><span class="mono">案卷 ${d.id} · 揭晓</span><span class="tag">${d.sourceType}</span></div>
+      <div class="badge-row">
+        <span class="verdict-badge">${d.verdict}</span>
+        <span class="badge-note ${ok?'good':'bad'}">${ok?'与你的裁决一致':'与你的裁决不符'}</span>
+      </div>
+      <div class="res-line">你的裁决：${c.verdict}</div>
+      <div class="res-line dim">直觉「${confLabel}」 · 校准 ${cal.score>0?'+':''}${cal.score} 分 · 经费 ${deltaText}</div>
+    </div>
+
+    <div class="phase-title">证据链</div>
+    <div class="chain">
+      ${chainItem('原话哪句错', d.chain.wrongQuote)}
+      ${chainItem('错在哪一步', d.chain.wrongStep)}
+      ${chainItem('正确事实', d.chain.correctFact)}
+      ${chainItem('核验依据', d.chain.basis)}
+    </div>
+
+    <div class="ctx-wrap">
+      <span class="ctx">语境 · ${d.context}</span>
+      <span class="ctx">来源 · ${d.sourceType}</span>
+      ${d.errorType ? `<span class="ctx">错因 · ${d.errorType}</span>` : ''}
+    </div>
+    <p class="ctx-note">${note}</p>
+    ${d.reminder ? `<div class="reminder">案卷记录：${d.reminder}</div>` : ''}
+
+    <button class="btn btn-primary" style="margin-top:16px" data-act="next">${last?'查看鉴定报告':'下一份口供'}</button>
+  </section>`;
+}
+
+/* ---------- 结算：鉴定报告 ---------- */
+function renderReport(){
+  const judged = state.recs;
+  const correct = judged.filter(r => r.correct).length;
+  const calibTotal = judged.reduce((s,r) => s + r.calib, 0);
+  const unjudged = state.order.length - judged.length;
+
+  const rows = state.order.map((d,i) => {
+    const r = judged.find(x => x.id === d.id);
+    if(!r){
+      return `<tr><td class="id">${d.id}</td><td>—</td><td>未裁决</td><td>${d.verdict}</td><td class="no">×</td></tr>`;
+    }
+    const conf = CONF[r.confidence];
+    return `<tr>
+      <td class="id">${d.id}</td>
+      <td>${conf}</td>
+      <td>${r.verdict}</td>
+      <td>${d.verdict}</td>
+      <td class="${r.correct?'ok':'no'}">${r.correct?'对':'错'}</td>
+    </tr>`;
+  }).join('');
+
+  /* 最容易上当的错因：只看判错的口供；错因限定为四类 */
+  const wrongs = judged.filter(r => !r.correct);
+  const tally = {};
+  let misTrust = 0;
+  wrongs.forEach(r => {
+    if(r.errorType) tally[r.errorType] = (tally[r.errorType]||0) + 1;
+    else misTrust += 1; // 判错了一份可信记录，不属于四类错因
+  });
+  const LABEL = {
+    '编造事实':'编造事实', '过期信息':'过期信息',
+    '概念混淆':'概念混淆', '过度推断':'过度推断'
+  };
+  let trapText = '没有。三份口供全部识破。';
+  if(!judged.length){
+    trapText = '本局没有形成裁决，无法统计。';
+  }else if(!wrongs.length){
+    trapText = unjudged
+      ? '已裁决的 ' + judged.length + ' 份全部识破；还有 ' + unjudged + ' 份未裁决。'
+      : '没有。三份口供全部识破。';
+  }else{
+    const keys = Object.keys(tally);
+    if(!keys.length){
+      trapText = '未命中四类错因——你把可信记录判成了问题。';
+    }else{
+      const max = Math.max.apply(null, keys.map(k => tally[k]));
+      const tops = keys.filter(k => tally[k] === max);
+      trapText = tops.map(k => LABEL[k] || k).join(' / ') + ' · 命中 ' + max + ' 次';
+      if(misTrust) trapText += '；另有 ' + misTrust + ' 次把可信记录判成了问题';
+    }
+  }
+
+  /* 下次先用的核查方法：按最常错的那类错因给一条 */
+  const ADVICE = {
+    '编造事实': { m:'查原始来源', t:'先要原始出处，再谈结论。数字、记录、附件都要能在后台复现。' },
+    '过期信息': { m:'查时间是否过期', t:'先问这条是哪一年的、制度现在是第几版。旧文件最容易伪装成事实。' },
+    '概念混淆': { m:'拆概念', t:'把关键词拆开分别核对：意思、定义、适用范围各查一遍。' },
+    '过度推断': { m:'查反例', t:'先找反例：有没有相反案例、有没有别的解释。' }
+  };
+  const firstWrong = wrongs.find(r => r.errorType);
+  let adv;
+  if(firstWrong) adv = ADVICE[firstWrong.errorType];
+  else if(wrongs.length) adv = { m:'查原始来源', t:'先要原始出处，再谈结论。能当场复现的记录才值得信。' };
+  else if(unjudged) adv = { m:'查原始来源', t:'先要原始出处，再谈结论。时间不够时，这一项最值。' };
+  else adv = { m:'查原始来源', t:'保持这个顺序：先看出处，再看结论。' };
+
+  const grade = gradeOf(correct, calibTotal, state.budget);
+
+  return `
+  <section class="screen">
+    <div class="dossier rep-head">
+      <div class="doc-head"><span class="mono">鉴定报告</span><span class="tag">内部留存</span></div>
+      <h2>AI口供鉴定报告</h2>
+      <div class="rep-sub mono">${state.reportNo}<br>${todayStr()}</div>
+      <span class="stamp">${grade}</span>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><b>${correct}/3</b><span>判对数</span></div>
+      <div class="metric"><b>${calibTotal}/9</b><span>校准分</span></div>
+      <div class="metric"><b>${state.budget}</b><span>剩余经费</span></div>
+    </div>
+
+    <div class="block">
+      <h3>最容易上当的错因</h3>
+      <p>${trapText}</p>
+    </div>
+
+    <div class="block">
+      <h3>下次先用的核查方法</h3>
+      <p>${adv.m} —— ${adv.t}</p>
+    </div>
+
+    <div class="block">
+      <h3>逐案记录</h3>
+      <table>
+        <tr><th>案卷</th><th>直觉</th><th>你的裁决</th><th>真相</th><th>结果</th></tr>
+        ${rows}
+      </table>
+    </div>
+
+    ${state.timedOut ? `<div class="hint">时间到，鉴定中止：还有 ${unjudged} 份口供未裁决。</div>` : ''}
+
+    <div class="rep-actions">
+      <button class="btn btn-ghost" data-act="home">返回首页</button>
+      <button class="btn btn-primary" data-act="restart">再来一局</button>
+    </div>
+    <div class="foot-note">长按本页截图即可保存报告<br>自信不是证据。<br>正式版案例全部来自真实记录，不编造。</div>
+  </section>`;
+}
+
+function gradeOf(correct, calib, budget){
+  if(correct === 3 && calib >= 7) return '特级鉴定员';
+  if(correct === 3 || (correct === 2 && calib >= 5)) return '资深鉴定员';
+  if(correct >= 1) return '见习鉴定员';
+  return '待训学员';
+}
+
+/* ---------- 流程控制 ---------- */
+function newRun(){
+  state.round += 1;
+  state.budget = RULES.budget;
+  state.recs = [];
+  state.timedOut = false;
+  state.lastProbe = null;
+  state.reportNo = makeReportNo();
+  state.order = buildOrder();
+  state.idx = 0;
+  startCase();
+  startClock();
+  resumeClock();
+}
+function startCase(){
+  const cs = state.order[state.idx];
+  state.cur = { case:cs, confidence:null, probes:[], verdict:null, revealed:false, calib:null };
+  state.lastProbe = null;
+  state.phase = 'case';
+  render();
+  window.scrollTo(0,0);
+}
+function judge(){
+  const c = state.cur;
+  if(!c || !c.verdict || c.revealed) return;
+  const truthIdx = TRUTH.indexOf(c.case.verdict);
+  const dist = Math.abs(c.confidence - truthIdx);
+  const cal = CAL[dist];
+  c.calib = { dist, score:cal.score, money:cal.money };
+  c.revealed = true;
+  state.budget = Math.max(0, state.budget + cal.money);
+  state.recs.push({
+    id:c.case.id, confidence:c.confidence, verdict:c.verdict,
+    truth:c.case.verdict, errorType:c.case.errorType,
+    calib:cal.score, delta:cal.money, correct:c.verdict === c.case.verdict
+  });
+  pauseClock();
+  state.phase = 'reveal';
+  render();
+}
+function nextCase(){
+  if(state.idx + 1 >= state.order.length){ endGame(false); return; }
+  state.idx += 1;
+  startCase();
+  resumeClock();
+}
+function endGame(timedOut){
+  if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+  state.timedOut = !!timedOut;
+  state.phase = 'report';
+  render();
+}
+function buyProbe(id){
+  const c = state.cur;
+  if(!c) return;
+  const m = METHODS.find(x => x.id === id);
+  if(!m || c.probes.includes(id)) return;
+  if(c.probes.length >= RULES.maxProbes) return;
+  if(state.budget < m.cost) return;
+  state.budget -= m.cost;
+  c.probes.push(id);
+  state.lastProbe = id;
+  render();
+  const fresh = document.querySelector('.evi.fresh');
+  if(fresh) fresh.scrollIntoView({ block:'center', behavior:'smooth' });
+}
+
+/* ---------- 工具流程控制 ---------- */
+function toolBack(){
+  if(state.phase === 'tool-paste') return goPhase('home');
+  if(state.phase === 'tool-pick') return goPhase('tool-paste');
+  if(state.phase === 'tool-verify') return goPhase('tool-pick');
+  if(state.phase === 'tool-history-detail') return goPhase('tool-history');
+  if(state.phase === 'tool-history') return goPhase('home');
+  return goPhase('home');
+}
+function toggleStep(id){
+  const c = tool.claims[tool.idx];
+  if(!c || !c.steps[id]) return;
+  c.steps[id].on = !c.steps[id].on;
+  render();
+}
+function setToolVerdict(v){
+  const c = tool.claims[tool.idx];
+  if(!c) return;
+  c.verdict = v;
+  if(v === '可信' || v === '证据不足'){
+    c.errorType = '无';
+  }else if(c.errorType === '无' || ERROR_TYPES.slice(0,4).indexOf(c.errorType) < 0){
+    c.errorType = null;
+  }
+  render();
+}
+function toolNext(){
+  const c = tool.claims[tool.idx];
+  if(!c || c.conf === null || !c.verdict || !c.errorType) return;
+  const lockedNoErr = c.verdict === '可信' || c.verdict === '证据不足';
+  if(lockedNoErr ? c.errorType !== '无' : c.errorType === '无') return;
+  if(tool.idx + 1 < tool.claims.length){
+    tool.idx += 1;
+    goPhase('tool-verify');
+    return;
+  }
+  tool.reportNo = 'SELF-' + todayStr().replace(/\./g,'') + '-' + Math.floor(1000 + Math.random()*9000);
+  tool.report = makeReportModel();
+  saveReportToHistory(tool.report);
+  goPhase('tool-report');
+}
+
+/* ---------- 事件绑定（委托一次，重绘不需重绑） ---------- */
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-act]');
+  if(!btn || btn.disabled) return;
+  const act = btn.dataset.act;
+
+  /* 入口 */
+  if(act === 'home'){ goPhase('home'); return; }
+  if(act === 'quiz-home'){
+    if(state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+    state.endAt = 0;
+    goPhase('home');
+    return;
+  }
+  if(act === 'quiz-open' || act === 'start' || act === 'restart'){ newRun(); return; }
+  if(act === 'tool-open'){
+    if(quick.raw.trim()) tool.raw = quick.raw;
+    else if(!tool.raw.trim()) tool.raw = EXAMPLE_RAW;
+    if(quick.raw === CAMPUS_NOTICE_RAW && !tool.source.trim()) tool.source = CAMPUS_NOTICE_SOURCE;
+    tool.report = null;
+    tool.historyView = null;
+    goPhase('tool-paste');
+    return;
+  }
+  if(act === 'demo-load' || act === 'campus-open'){
+    resetQuickFlow();
+    quick.raw = CAMPUS_NOTICE_RAW;
+    if(state.phase === 'home'){ render(); } else { goPhase('home'); }
+    window.scrollTo(0,0);
+    return;
+  }
+
+  /* 30秒快速鉴定 */
+  if(act === 'quick-start'){
+    if(riskMatches(quick.raw).length){ setQuickToken(0); goPhase('quick-check'); }
+    return;
+  }
+  if(act === 'quick-token'){
+    if(setQuickToken(Number(btn.dataset.i))) goPhase('quick-check');
+    return;
+  }
+  if(act === 'manual-open'){
+    if(splitSentences(quick.raw).length) goPhase('quick-pick');
+    return;
+  }
+  if(act === 'manual-pick'){
+    if(setQuickManualByIndex(Number(btn.dataset.i))) goPhase('quick-check');
+    return;
+  }
+  if(act === 'quick-verdict'){
+    if(state.phase === 'quick-check'){
+      quick.verdict = btn.dataset.v || null;
+      render();
+    }
+    return;
+  }
+  if(act === 'quick-make'){
+    if(state.phase === 'quick-check' && makeQuickResult()) goPhase('quick-result');
+    return;
+  }
+  if(act === 'quick-edit'){
+    if(state.phase === 'quick-result') goPhase('quick-check');
+    return;
+  }
+  if(act === 'quick-copy'){ copyQuickCard(btn); return; }
+  if(act === 'quick-next'){
+    const targets = quickTargets();
+    const allDone = quickAllDone();
+    if(quick.mode !== 'manual' && targets.length > 1 && !allDone){
+      let next = -1;
+      for(let k = 1; k <= targets.length; k++){
+        const i = (quick.tokenIndex + k) % targets.length;
+        if(!quick.results[i]){ next = i; break; }
+      }
+      if(next >= 0){
+        setQuickToken(next);
+        goPhase('quick-check');
+        return;
+      }
+    }
+    /* 全部查完、单个可疑点或手动选择：进入五步深度查证，不循环 */
+    if(quick.raw.trim()) tool.raw = quick.raw;
+    if(quick.raw === CAMPUS_NOTICE_RAW && !tool.source.trim()) tool.source = CAMPUS_NOTICE_SOURCE;
+    tool.claims = [];
+    tool.idx = 0;
+    tool.report = null;
+    tool.historyView = null;
+    goPhase('tool-paste');
+    return;
+  }
+
+  /* 历史鉴定档案 */
+  if(act === 'history-open'){ goPhase('tool-history'); return; }
+  if(act === 'history-view'){ tool.historyId = btn.dataset.id || ''; goPhase('tool-history-detail'); return; }
+  if(act === 'history-del'){
+    const id = btn.dataset.id || '';
+    persistHistory(loadHistory().filter(h => h.id !== id));
+    if(state.phase === 'tool-history-detail'){
+      tool.historyView = null;
+      goPhase('tool-history');
+    }else{
+      render();
+    }
+    return;
+  }
+  if(act === 'copy-md'){ copyReportMd(btn); return; }
+
+  /* 工具：粘贴 / 挑说法 */
+  if(act === 'tool-back'){ toolBack(); return; }
+  if(act === 'tool-clear'){
+    tool.raw = '';
+    tool.source = '';
+    tool.claims = [];
+    tool.idx = 0;
+    tool.report = null;
+    tool.historyView = null;
+    render();
+    return;
+  }
+  if(act === 'tool-to-pick'){ if(tool.raw.trim()) goPhase('tool-pick'); return; }
+  if(act === 'claim-pick'){
+    const segs = splitSegments(tool.raw);
+    const s = segs[Number(btn.dataset.i)];
+    if(s && addClaim(s)) render();
+    return;
+  }
+  if(act === 'claim-add'){
+    const el = $('#claimInput');
+    if(el && addClaim(el.value)) render();
+    return;
+  }
+  if(act === 'claim-del'){
+    tool.claims.splice(Number(btn.dataset.i), 1);
+    if(tool.idx > tool.claims.length - 1) tool.idx = Math.max(0, tool.claims.length - 1);
+    render();
+    return;
+  }
+  if(act === 'tool-to-verify'){
+    if(tool.claims.length){ tool.idx = 0; goPhase('tool-verify'); }
+    return;
+  }
+
+  /* 工具：逐条查证 */
+  if(act === 't-conf'){
+    const c = tool.claims[tool.idx];
+    if(c && c.conf === null){ c.conf = Number(btn.dataset.v); render(); }
+    return;
+  }
+  if(act === 't-step'){ toggleStep(btn.dataset.step); return; }
+  if(act === 't-verdict'){ setToolVerdict(btn.dataset.v); return; }
+  if(act === 't-error'){
+    const c = tool.claims[tool.idx];
+    if(!c || !c.verdict || c.verdict === '可信' || c.verdict === '证据不足') return;
+    const v = btn.dataset.v;
+    if(v === '无' || ERROR_TYPES.slice(0,4).indexOf(v) < 0) return;
+    c.errorType = v;
+    render();
+    return;
+  }
+  if(act === 't-stance'){
+    const c = tool.claims[tool.idx];
+    const v = btn.dataset.v;
+    if(c && EVIDENCE_STANCES.indexOf(v) >= 0){
+      if(!c.evidence) c.evidence = blankEvidence();
+      c.evidence.stance = v;
+      render();
+    }
+    return;
+  }
+  if(act === 't-prev'){
+    if(tool.idx > 0){ tool.idx -= 1; goPhase('tool-verify'); }
+    return;
+  }
+  if(act === 't-next'){ toolNext(); return; }
+  if(act === 'tool-reset'){ resetTool(); return; }
+
+  /* 闯关 */
+  if(act === 'conf'){
+    if(state.phase === 'case' && state.cur.confidence === null){
+      state.cur.confidence = Number(btn.dataset.v);
+      render();
+    }
+    return;
+  }
+  if(act === 'probe'){ buyProbe(btn.dataset.id); return; }
+  if(act === 'verdict'){
+    if(state.phase === 'case'){ state.cur.verdict = btn.dataset.v; render(); }
+    return;
+  }
+  if(act === 'submit'){ judge(); return; }
+  if(act === 'next'){ if(state.phase === 'reveal') nextCase(); return; }
+});
+
+/* 圈出的可疑点支持键盘 Enter/空格 触发 */
+document.addEventListener('keydown', function(e){
+  if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-act="quick-token"]')){
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+/* 输入只写状态，不重绘，避免输入框失焦 */
+document.addEventListener('input', function(e){
+  const t = e.target;
+  if(t.id === 'homePaste'){
+    resetQuickFlow();
+    quick.raw = t.value;
+    const zone = document.getElementById('homeRiskZone');
+    if(zone) zone.innerHTML = renderRiskZone(quick.raw, true, -1);
+    const b = document.querySelector('[data-act="quick-start"]');
+    if(b) b.disabled = !(quick.raw.trim() && riskTokens(quick.raw).length);
+    const m = document.querySelector('[data-act="manual-open"]');
+    if(m) m.disabled = !quick.raw.trim();
+    const hint = document.getElementById('homeQuickHint');
+    if(hint) hint.textContent = homeQuickHint();
+    return;
+  }
+  if(t.id === 'quickQuery' || (t.dataset && t.dataset.quick === 'query')){
+    quick.query = t.value;
+    quick.queryFor = quickTargetKey();
+    const q = t.value.trim() || quick.queryDefault || '';
+    const enc = encodeURIComponent(q);
+    document.querySelectorAll('.quick-search-box .search-link').forEach(a => {
+      const base = a.dataset.quickEngine === 'bing' ? 'https://www.bing.com/search?q=' : 'https://www.baidu.com/s?wd=';
+      a.href = base + enc;
+    });
+    return;
+  }
+  if(t.id === 'quickNote' || (t.dataset && t.dataset.quick === 'note')){
+    quick.note = t.value;
+    return;
+  }
+  if(t.id === 'pasteBox'){
+    tool.raw = t.value;
+    const b = document.querySelector('[data-act="tool-to-pick"]');
+    if(b) b.disabled = !tool.raw.trim();
+    const zone = document.getElementById('riskZone');
+    if(zone) zone.innerHTML = renderRiskZone(tool.raw);
+    return;
+  }
+  if(t.id === 'sourceBox'){ tool.source = t.value; return; }
+  if(t.dataset && t.dataset.note){
+    const c = tool.claims[tool.idx];
+    if(c && c.steps[t.dataset.note]) c.steps[t.dataset.note].note = t.value;
+    return;
+  }
+  if(t.dataset && t.dataset.ev){
+    const c = tool.claims[tool.idx];
+    if(c){
+      if(!c.evidence) c.evidence = blankEvidence();
+      c.evidence[t.dataset.ev] = t.value;
+    }
+  }
+});
+
+/* ---------- 启动 ---------- */
+render();
+</script>
+</body>
+</html>
