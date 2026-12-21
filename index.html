@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0c0e">
-<title>AI口供鉴定科：它说得越自信，越要查</title>
+<title>AI口供鉴定科 · 核查训练工具</title>
 <style>
   :root{
     --bg:#0B0E11;
@@ -580,6 +580,42 @@
     #app{max-width:780px}
   }
 
+  /* 本轮增量：定位副标题 / 证据卡说明 / 历史清空 / 每日一测 / 隐藏自检 */
+  .home-subtitle{margin:0 1px 4px;font-family:var(--sans);font-size:12px;letter-spacing:.05em;color:#B4BDC5}
+  .ev-note{margin:9px 0 0;padding-top:7px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.6;color:#6D7780}
+  .rc-ev-note{margin-top:6px;padding-top:6px;border-top:1px solid rgba(20,22,26,.1);font-size:10px;line-height:1.55;color:#6A6659}
+  .history-clear-row{display:flex;justify-content:flex-end;margin-top:10px}
+  .history-clear-row .btn{width:auto;min-height:38px;padding:0 14px;font-size:11.5px}
+  .history-clear-confirm{margin-top:10px;padding:11px 12px;border:1px solid #3E4A54;border-radius:6px;background:#11171C}
+  .history-clear-confirm p{margin:0 0 9px;font-size:12px;line-height:1.65;color:#C6CED6}
+  .history-clear-confirm .tool-actions{margin-top:0}
+  .daily-timer-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#8B949D}
+  .daily-timer-row b{font-size:12px;color:#E7EAED}
+  .daily-bar-wrap{height:3px;margin-top:6px;border-radius:2px;overflow:hidden;background:#1B2228}
+  .daily-bar-fill{height:100%;width:100%;background:#C9C2B2;transition:width .2s linear}
+  .daily-result-paper{margin-top:12px;padding:14px 14px 13px}
+  .daily-result-head{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:#6A6659}
+  .daily-verdict-line{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+  .daily-verdict-line b{font-family:var(--serif);font-size:22px;color:var(--p-ink);letter-spacing:.03em}
+  .daily-verdict-line span{font-size:11px;color:#6A6659}
+  .daily-result-rows{margin-top:8px}
+  .daily-result-rows > div{display:flex;gap:10px;padding:7px 0;border-top:1px solid rgba(20,22,26,.13);font-size:12px;line-height:1.65;color:#3F3C34}
+  .daily-result-rows span{flex:0 0 64px;padding-top:2px;font-size:10px;color:#6A6659}
+  .daily-result-rows p{flex:1;min-width:0;margin:0;word-break:break-word;color:var(--p-ink)}
+  .selftest-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .selftest-item{padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:#0F1418;font-size:11.5px;line-height:1.6;color:#C6CED6}
+  .selftest-item b{margin-right:6px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#C9C2B2}
+  .selftest-item.fail{border-color:#6A6659}
+  .selftest-item.fail b{color:#EEE8DB}
+
+  @media (min-width:768px){
+    .home-subtitle{font-size:14px}
+    .ev-note,.rc-ev-note{font-size:12px}
+    .history-clear-confirm p{font-size:13px}
+    .daily-result-rows > div{font-size:13px}
+    .selftest-item{font-size:13px}
+  }
+
   @media (max-width:360px){
     .verdicts.verdicts-4{grid-template-columns:repeat(2,1fr)}
     .verdicts-4 .verdict{min-height:46px;font-size:14px;letter-spacing:.04em}
@@ -588,6 +624,161 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important;transition:none !important}
     .scan{background:linear-gradient(180deg,rgba(200,255,61,0) 48%,rgba(200,255,61,.55) 48%,rgba(200,255,61,.55) 93%,rgba(200,255,61,0) 93%)}
+  }
+
+  /* ==========================================================================
+     无障碍与可读性收口（仅界面样式）
+     目标：辅助文字 ≥ 4.5:1，最小字号 11px，触控区 ≥ 44px，
+           focus-visible 焦点环，选中态非颜色标记，禁用态不过淡，
+           字号档位收拢为 11/12/13/14/16/18/22/26/32，输入框 16px。
+     ========================================================================== */
+  body{
+    --dim:#A8B2BB;
+    --dim2:#A3ADB6;
+    --p-dim:#555248;
+  }
+
+  /* 1. 辅助文字对比度：深底统一冷却浅灰，纸面统一深墨灰 */
+  .topline,.hint,.case-note,.boundary,.home-foot,.foot-note,.step-dots,.field-label,.claim-index,.step-sum,.bar,
+  .tool-sub,.home-lead,.phase-title,.step-state,.method .m-hint,.evi-empty,.evi .evi-k,.chain-item .k,
+  .ctx-note,.reminder,.campus-body small,.campus-entry .arrow,.quiz-entry .arrow,.history-entry,
+  .history-entry .arrow,.history-entry .h-meta,.hi-top,.hi-sub,.hi-del,.empty-history,.blind-block h3,
+  .blind-chip,.quick-paper-head,.quiz-home-note,.home-quick-hint,.home-deep-link,.risk-preview-head,
+  .risk-none,.risk-hint,.ev-label,.ev-note,.chip-hint,.search-k,.claim-empty,.daily-timer-row,.quick-all-done span,
+  .quick-chip span { color:var(--dim2); }
+  .quick-chip span{opacity:1}
+
+  .doc-head,.paper-meta,.claim-card .cno,.report-meta,.rc-head,.rc-meta span,.rc-note .n-k,
+  .rc-note.off .n-k,.rc-note.off .n-v,.rc-none,.rep-sub,.quick-result-rows span,.qm-no,
+  .rc-ev-head,.rc-ev-row .k,.rc-ev-url.off,.rc-ev-none,.rc-ev-note,.daily-result-head,
+  .daily-verdict-line span,.daily-result-rows span,.badge-note,.res-line.dim,.risk-preview .rp-empty,
+  .quick-chip.sel span { color:var(--p-dim); }
+  .badge-note.bad{color:#A62820}
+  td.no{color:#F0A39C}
+  .quick-watermark{color:rgba(20,22,26,.30);border-color:rgba(20,22,26,.24)}
+
+  /* 2. 字号档位收拢 */
+  /* 11px：标签、元信息、微文案 */
+  #topbar,.doc-head,.paper-meta,.tag,.topline,.step-dots,.field-label,.sentence .s-added,
+  .claim-card .cno,.claim-index,.conf span,.step-state,.step-sum,.report-meta,.rc-head,.rc-meta span,
+  .rc-note .n-k,.bar,.method .m-cost,.evi .evi-k,.chain-item .k,.ctx,.rep-sub,.metric span,.block h3,
+  th,td.id,.foot-note,.home-foot,.campus-tag,.ev-label,.rc-ev-head,.rc-ev-row .k,.rc-ev-url.off,
+  .rc-ev-note,.lock-badge,.step-focus,.risk-preview-head,.search-k,.history-entry .h-meta,.hi-top,
+  .blind-block h3,.blind-chip,.quick-paper-head,.quick-chip span,.quick-result-rows span,.qm-no,
+  .quiz-home-note,.daily-timer-row,.daily-result-head,.daily-result-rows span,.selftest-item b,
+  .res-line.dim { font-size:11px; }
+
+  /* 12px：辅助说明、状态与短提示 */
+  .hint,.boundary,.case-note,.meta,.phase-title,.home-quick-hint,.risk-hint,.risk-none,.quick-tip,
+  .action-tip,.chip-hint,.blind-tip,.rc-note,.rc-warn,.rc-none,.rc-ev-note,.evi-empty,.method .m-hint,
+  .ev-note,.rc-ev-none,.risk-preview .rp-empty,.home-subtitle,.quick-all-done span,.daily-timer-row b,
+  .daily-verdict-line span,.badge-note,.claim-empty,.campus-body small,.hi-sub,.bar b,
+  .quick-chip,.chip,.hi-del { font-size:12px; }
+
+  /* 13px：正文说明与常规按钮文字 */
+  .tool-sub,.home-lead,.sentence,.step-name,.method .m-name,.evi,.summary-line,.rc-meta b,
+  .rc-ev-row .v b,.chain-item p,.res-line,.block p,.blind-block p,.hi-title,.empty-history,
+  .history-entry,.home-manual-btn,.home-deep-link,.quiz-entry,.back-btn,.campus-body b,.search-q,
+  .search-link,.quick-result-rows p,.daily-result-rows > div,.history-clear-confirm p,.selftest-item,
+  .campus-entry,.history-main,.quick-manual-item,.method,.conf button { font-size:13px; }
+  .quick-search-box .search-link{font-size:13px}
+
+  /* 14px：主操作按钮、裁决与纸面正文 */
+  .btn,.claim-input-row .btn,.history-clear-row .btn,.verdict,.verdicts-4 .verdict,
+  .quick-verdicts .verdict,.claim-card p,.rc-text,.risk-preview,.qm-text { font-size:14px; }
+
+  /* 16px：输入控件（防 iOS 缩放）与强调数字 */
+  input,textarea,select,.paper-input,.line-input,.step-note,.ev-input,.quick-query,.paper-quote,
+  .claim-del,.quick-result-rows b,.stamp,.quick-all-done b,.verdict-badge { font-size:16px; }
+
+  /* 18px：口供主句与大号数字 */
+  .claim,.conf b,.stamp.big { font-size:18px; }
+
+  /* 22px：报告标题、结果重点 */
+  .report-head h2,.rep-head h2,.metric b,.daily-verdict-line b,.quick-token-text { font-size:22px; }
+
+  /* 26px / 32px：页面主标题 */
+  .home-title,.home-title-sm,.tool-title,.quick-watermark { font-size:26px; }
+
+  /* 3. 输入框 16px + 可读占位符 + 至少 44px 高 */
+  .paper-input,.line-input,.step-note,.ev-input,.quick-query{font-size:16px}
+  .line-input,.step-note,.ev-input,.quick-query{height:46px;min-height:44px}
+  .paper-input::placeholder{color:#6A6558;opacity:1}
+  .line-input::placeholder,.step-note::placeholder,.ev-input::placeholder{color:#8E99A3;opacity:1}
+
+  /* 4. 触控区至少 44px */
+  .home-manual-btn,.home-deep-link,.history-entry,.history-clear-row .btn,.search-link,.quick-chip,
+  .chip,.claim-del,.quick-manual-item,.history-main,.hi-del,.sentence,.step-top,.campus-entry{
+    min-height:44px;
+  }
+  .home-deep-link{display:flex;align-items:center;justify-content:center;padding:8px 2px}
+  .back-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 8px 0 0}
+  .step-top{display:flex;align-items:center}
+  .claim-del{width:44px;height:44px;right:4px;top:4px;display:flex;align-items:center;justify-content:center;padding:0}
+  .claim-card{padding-right:56px}
+  .search-link{min-height:44px;padding:6px 8px;line-height:1.35;white-space:normal;text-align:center;min-width:0}
+  .quick-chip{min-height:44px;padding:0 11px}
+  .chip{min-height:44px;padding:0 12px}
+  .history-clear-row .btn{min-height:44px}
+  .hi-del{min-height:44px}
+
+  /* 5. 键盘焦点环：深底暖白环，纸面深墨环 */
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,
+  [tabindex]:focus-visible,[role="button"]:focus-visible{
+    outline:2px solid #F2EDE2;
+    outline-offset:2px;
+  }
+  .paper a:focus-visible,.paper button:focus-visible,.dossier a:focus-visible,.dossier button:focus-visible,
+  .claim-card button:focus-visible,.risk-preview mark.risk:focus-visible{
+    outline-color:#14161A;
+  }
+  .history-item .history-main:focus-visible,.history-item .hi-del:focus-visible{outline-offset:-3px}
+
+  /* 6. 选中态：除了颜色，再加粗边框与文字/符号标记 */
+  .conf button,.verdict{position:relative}
+  .conf button.sel{border:2px solid var(--paper);background:#1B2228}
+  .conf button.sel::after{
+    content:"已选";position:absolute;top:5px;right:6px;
+    font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:0;line-height:1;color:var(--paper);
+  }
+  .verdict.sel{border:2px solid var(--red);background:rgba(200,52,43,.08);font-weight:600}
+  .verdict.sel::after{
+    content:"已选";position:absolute;top:5px;right:6px;
+    font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:0;line-height:1;color:var(--red);
+  }
+  .chip.sel{outline:1px solid var(--paper);outline-offset:1px;font-weight:600}
+  .chip.sel::before{content:"✓";margin-right:4px;font-family:var(--mono);font-size:11px;font-weight:700}
+  .quick-chip.sel{outline:1px solid var(--paper);outline-offset:1px;font-weight:600}
+  .quick-chip.sel::before{content:"✓";font-family:var(--mono);font-size:11px;font-weight:700}
+  .quick-chip.sel span{color:var(--p-dim)}
+
+  /* 7. 禁用态：不用低透明度糊掉，改为可读文字 + 虚线边框 */
+  .btn[disabled]{opacity:1;background:#151A20;color:#A3ADB6;border-color:#4A545E;border-style:dashed}
+  .btn-primary[disabled],.btn-paper[disabled]{background:#D6D0C2;color:#4B4840;border-color:#B8B1A1;border-style:dashed}
+  .btn-ghost[disabled]{background:#10151A;color:#A3ADB6;border-color:#4A545E;border-style:dashed}
+  .btn[disabled]:active{transform:none}
+  .chip[disabled]{opacity:1;background:#10151A;color:#A3ADB6;border-color:#4A545E;border-style:dashed}
+  .chip.sel[disabled]{background:var(--paper);color:var(--p-ink);border-color:var(--paper);border-style:solid}
+  .conf button[disabled]{opacity:1;background:#0D1216;border-color:#4A545E;border-style:dashed;color:#A3ADB6}
+  .conf button[disabled] b{color:#A3ADB6}
+  .conf button[disabled] span{color:#8F9AA4}
+  .conf button.sel[disabled]{background:#1B2228;border-color:var(--paper);border-style:solid;color:var(--ink)}
+  .conf button.sel[disabled] b{color:var(--ink)}
+  .conf button.sel[disabled] span{color:var(--dim2)}
+  .method[disabled]{opacity:1;background:#0D1216;border-color:#4A545E;border-style:dashed}
+  .method[disabled] .m-name{color:#A3ADB6}
+  .method[disabled] .m-hint{color:#8F9AA4}
+  .method[disabled] .m-cost{color:#A3ADB6;border-color:#4A545E}
+  .home-manual-btn[disabled]{opacity:1;background:#0D1216;color:#A3ADB6;border-color:#4A545E;border-style:dashed}
+  .sentence.added{opacity:1;color:#98A3AC;background:#0D1216;cursor:default}
+  .sentence.added::before{background:#5E6A75}
+  .sentence.added .s-added{color:#B0BAC3}
+
+  /* 8. 桌面端保留说明文字放大（仍使用收拢后的档位） */
+  @media (min-width:768px){
+    .home-title-sm{font-size:32px}
+    .home-lead,.home-subtitle{font-size:14px}
+    .hint,.boundary,.home-quick-hint,.risk-hint,.risk-none,.quick-tip,.action-tip,.blind-tip,.chip-hint{font-size:13px}
   }
 </style>
 </head>
@@ -996,11 +1187,16 @@ const tool = {
   reportNo: '',
   report: null,
   historyView: null,
-  historyId: ''
+  historyId: '',
+  historyClearArmed: false
 };
 const HISTORY_KEY = 'ai-forensic-history-v1';
 const BLIND_KEY = 'ai-forensic-blindspot-v1';
 const HISTORY_LIMIT = 30;
+const SEGMENT_LIMIT = 14;
+const DAILY_KEY = 'ai-forensic-daily-v1';
+const DAILY_SECONDS = 30;
+const dailyRun = { choice: null, timerId: null, endAt: 0 };
 const quick = {
   raw: '',
   mode: 'tokens',
@@ -1025,6 +1221,7 @@ function esc(s){
   ));
 }
 function goPhase(p){
+  if(p !== 'daily') clearDailyTimer();
   state.phase = p;
   render();
   window.scrollTo(0,0);
@@ -1037,7 +1234,7 @@ function newClaim(text){
   METHODS.forEach(m => { steps[m.id] = { on:false, note:'' }; });
   return { text, conf:null, steps, verdict:null, errorType:null, evidence:blankEvidence() };
 }
-function splitSegments(raw){
+function splitSegmentsAll(raw){
   const out = [];
   String(raw || '')
     .split(/[。！？!?；;\n]+/)
@@ -1047,7 +1244,10 @@ function splitSegments(raw){
         if(s.length >= 5 && !out.includes(s)) out.push(s);
       });
     });
-  return out.slice(0, 14);
+  return out;
+}
+function splitSegments(raw){
+  return splitSegmentsAll(raw).slice(0, SEGMENT_LIMIT);
 }
 function addClaim(text){
   let s = String(text || '').replace(/\s+/g,' ').trim().replace(/[。；;，,]$/,'');
@@ -1122,12 +1322,12 @@ function renderRiskPreview(raw, clickable, activeIndex){
 function renderRiskZone(raw, clickable, activeIndex){
   const tokens = riskTokens(raw);
   const hasText = !!String(raw || '').trim();
-  const meta = tokens.length ? ('已标出 ' + tokens.length + ' 处') : '只读预览';
+  const meta = tokens.length ? ('已标出 ' + tokens.length + ' 处') : (hasText ? '未检出 · 未经核实' : '只读预览');
   const note = tokens.length
     ? (clickable
       ? '<p class="risk-hint">这几处最容易出错，建议优先查。点任意一处可进入 30 秒快检。</p>'
       : '<p class="risk-hint">这几处最容易出错，建议优先查。</p>')
-    : (hasText ? '<p class="risk-none">暂未识别到明显高风险断言，仍建议核对原始来源。</p>' : '');
+    : (hasText ? '<p class="risk-none">未检出高风险词 ≠ 可信；本条仍标记为“未经核实”，建议手动选句或进入五步深度查证。</p>' : '');
   return `<div class="risk-preview-head"><span>高风险扫描 · 只读预览</span><span>${meta}</span></div>
     <div class="risk-preview" id="${clickable ? 'homeRiskPreview' : 'riskPreview'}" aria-live="polite">${renderRiskPreview(raw, clickable, activeIndex)}</div>${note}`;
 }
@@ -1156,7 +1356,7 @@ function quickTip(m){
 function homeQuickHint(){
   if(!quick.raw.trim()) return '先粘贴一段 AI 回答，或一键载入演示示例。';
   const n = riskTokens(quick.raw).length;
-  if(!n) return '未识别到日期、百分比、带单位数字或绝对化词；可点「手动选择任意说法」继续快检，或用五步深度查证。';
+  if(!n) return '未检出高风险词 ≠ 可信，当前仍标记为“未经核实”；可点「手动选择任意说法」继续快检，或用五步深度查证。';
   return '已圈出 ' + n + ' 处高风险点；点任意一处，或直接开始 30 秒快检。';
 }
 function splitSentences(raw){
@@ -1202,6 +1402,7 @@ function extractQuickKeywords(text){
   const coreParts = core.split(/(?:定于|将于|将在|安排在|举行|开展|举办|召开|上线|发布|增长|提升|达到|超过|要求|规定|表示|称|认为|已经|正在|进行|参加|参与|完成|开始|结束)/);
   let key = (coreParts[0] || core).trim();
   key = key.replace(/(?:也没有|没有|任何|这个|那个|这些|那些|一些|非常|特别|已经|正在|可以|可能|应该|需要|我们|你们|他们|大家|以及|并且|而且|但是|因为|所以|如果|那么|就是|还是|只是|不是|也是)/g, '');
+  key = key.replace(new RegExp(ABS_PAT, 'g'), ' ');
   key = key.replace(/^[的了在将已正等]+|[的了在将已正等]+$/g, '').trim();
   if(key.length > 16) key = key.slice(0, 16);
   const toks = riskTokens(s).filter(t => tokenKind(t) !== '绝对化说法');
@@ -1209,7 +1410,7 @@ function extractQuickKeywords(text){
   if(key) parts.push(key);
   toks.forEach(t => { if(!key.includes(t) && parts.indexOf(t) < 0) parts.push(t); });
   if(!parts.length){
-    const compact = (clauses[0] || s).replace(/[的了在将已正等]+/g, '').slice(0, 12).trim();
+    const compact = (clauses[0] || s).replace(new RegExp(ABS_PAT, 'g'), ' ').replace(/[的了在将已正等]+/g, '').replace(/\s+/g, ' ').slice(0, 12).trim();
     if(compact) parts.push(compact);
   }
   let out = parts.slice(0, 4).join(' ');
@@ -1364,6 +1565,15 @@ function copyQuickCard(btn){
   }
   if(res) copyTextWithFeedback(quickCardText(res), btn, '复制结果卡', '已复制结果卡');
 }
+function openDeepFromQuick(){
+  if(quick.raw.trim()) tool.raw = quick.raw;
+  if(quick.raw === CAMPUS_NOTICE_RAW && !tool.source.trim()) tool.source = CAMPUS_NOTICE_SOURCE;
+  tool.claims = [];
+  tool.idx = 0;
+  tool.report = null;
+  tool.historyView = null;
+  goPhase('tool-paste');
+}
 function searchKeywords(text){
   const s = String(text || '').replace(/^据我所知[，,]?/, '').trim();
   const parts = s.split(/[，,。；;！？!?]+/).map(x => x.trim()).filter(Boolean);
@@ -1418,6 +1628,7 @@ function renderReportEvidence(c){
     return `<div class="rc-evidence empty">
       <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>未填写</span></div>
       <p class="rc-ev-none">未填写证据卡：本条未填写原始来源、引用片段、发布日期或证据倾向。</p>
+      <div class="rc-ev-note">证据卡只是核查路径记录，不是权威证明。</div>
     </div>`;
   }
   const okUrl = safeUrl(ev.url);
@@ -1434,6 +1645,7 @@ function renderReportEvidence(c){
     <div class="rc-ev-row"><span class="k">发布日期</span><span class="v">${esc(ev.date || '未填')}</span></div>
     <div class="rc-ev-row"><span class="k">引用片段</span><span class="v">${ev.quote ? '“' + esc(ev.quote) + '”' : '未填'}</span></div>
     <div class="rc-ev-row"><span class="k">原始来源</span><span class="v">${urlHtml}</span></div>
+    <div class="rc-ev-note">证据卡只是核查路径记录，不是权威证明。</div>
   </div>`;
 }
 function snapshotClaim(c){
@@ -1506,6 +1718,7 @@ function buildReportMarkdown(model){
       if(okUrl) lines.push('- 原始来源：<' + okUrl + '>');
       else lines.push('- 原始来源：' + (ev.url || '未填'));
     }
+    lines.push('- 说明：证据卡只是核查路径记录，不是权威证明。');
     if(done === 0 && c.verdict === '可信'){
       lines.push('');
       lines.push('> 未完成查证步骤，此结论仅供参考。');
@@ -1715,6 +1928,8 @@ function render(){
     paint(renderQuickCheck());
   }else if(state.phase === 'quick-result'){
     paint(renderQuickResult());
+  }else if(state.phase === 'daily'){
+    paint(renderDaily());
   }else if(state.phase === 'case'){
     paint(renderCase());
   }else if(state.phase === 'reveal'){
@@ -1742,15 +1957,202 @@ function updateHeader(){
   paintClock();
 }
 
+/* ---------- 本地日期 / 每日一测 ---------- */
+function localDateStr(d){
+  const dt = d || new Date();
+  return dt.getFullYear() + '-' + pad2(dt.getMonth()+1) + '-' + pad2(dt.getDate());
+}
+function prevLocalDateStr(dateStr){
+  const p = String(dateStr || '').split('-').map(Number);
+  const dt = new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1);
+  dt.setDate(dt.getDate() - 1);
+  return localDateStr(dt);
+}
+function dailyCaseIndex(dateStr){
+  let h = 0;
+  const s = String(dateStr || '');
+  for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % CASES.length;
+}
+function dailyCaseFor(dateStr){
+  return CASES[dailyCaseIndex(dateStr)];
+}
+function loadDaily(){
+  const empty = { streak: 0, lastDate: '', today: null };
+  try{
+    const raw = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+    if(!raw || typeof raw !== 'object') return empty;
+    return {
+      streak: Math.max(0, Number(raw.streak) || 0),
+      lastDate: typeof raw.lastDate === 'string' ? raw.lastDate : '',
+      today: (raw.today && typeof raw.today === 'object') ? raw.today : null
+    };
+  }catch(e){ return empty; }
+}
+function saveDaily(d){
+  try{ localStorage.setItem(DAILY_KEY, JSON.stringify(d)); }catch(e){}
+}
+function dailyRecordForToday(){
+  const date = localDateStr();
+  const c = dailyCaseFor(date);
+  const saved = loadDaily();
+  if(saved.today && saved.today.date === date && saved.today.caseId === c.id) return saved.today;
+  return null;
+}
+function clearDailyTimer(){
+  if(dailyRun.timerId){ clearInterval(dailyRun.timerId); dailyRun.timerId = null; }
+}
+function updateDailyTimer(){
+  if(state.phase !== 'daily'){ clearDailyTimer(); return; }
+  const left = Math.max(0, Math.ceil((dailyRun.endAt - Date.now()) / 1000));
+  const el = document.getElementById('dailyTimer');
+  if(el) el.textContent = left + ' 秒';
+  const bar = document.getElementById('dailyBar');
+  if(bar) bar.style.width = Math.max(0, Math.min(100, (left / DAILY_SECONDS) * 100)) + '%';
+  if(left <= 0){
+    clearDailyTimer();
+    if(!dailyRecordForToday()){
+      submitDaily(null);
+      goPhase('daily');
+    }
+  }
+}
+function startDailyTimer(){
+  clearDailyTimer();
+  if(!dailyRun.endAt) dailyRun.endAt = Date.now() + DAILY_SECONDS * 1000;
+  updateDailyTimer();
+  if(state.phase === 'daily' && !dailyRecordForToday()) dailyRun.timerId = setInterval(updateDailyTimer, 250);
+}
+function submitDaily(choice){
+  clearDailyTimer();
+  const date = localDateStr();
+  const c = dailyCaseFor(date);
+  const saved = loadDaily();
+  if(saved.today && saved.today.date === date && saved.today.caseId === c.id) return false;
+  const correct = choice !== null && choice === c.verdict;
+  let streak = 1;
+  if(saved.lastDate === prevLocalDateStr(date)) streak = (Number(saved.streak) || 0) + 1;
+  else if(saved.lastDate === date) streak = Math.max(1, Number(saved.streak) || 0);
+  saveDaily({
+    streak: streak,
+    lastDate: date,
+    today: {
+      date: date,
+      caseId: c.id,
+      choice: choice === null ? '超时' : choice,
+      correct: correct,
+      timedOut: choice === null,
+      completedAt: Date.now()
+    }
+  });
+  dailyRun.choice = null;
+  dailyRun.endAt = 0;
+  return true;
+}
+function openDaily(){
+  clearDailyTimer();
+  dailyRun.choice = null;
+  if(dailyRecordForToday()){
+    dailyRun.endAt = 0;
+    goPhase('daily');
+    return;
+  }
+  dailyRun.endAt = Date.now() + DAILY_SECONDS * 1000;
+  goPhase('daily');
+  startDailyTimer();
+}
+function buildDailyShareText(c, rec, streak){
+  const resultWord = rec.timedOut ? '超时未判' : (rec.correct ? '判断正确' : '判断未中');
+  return [
+    '【AI口供鉴定科 · 每日一测】',
+    '日期：' + rec.date + ' · 连续打卡 ' + streak + ' 天',
+    '今日结果：' + resultWord + '（我的判断：' + rec.choice + '）',
+    '参考裁决：' + c.verdict + '｜错因：' + c.errorType,
+    '提醒：' + (c.chain.basis || '请核对原始来源'),
+    '它不替你判断真假，它培养你的审查思维。',
+    '#AI口供鉴定科 #核查训练 #每日一测'
+  ].join('\n');
+}
+function dailyDossierHtml(c, date){
+  const who = c.sourceType === '误解型' ? '说法来源：' : '提出者：';
+  return `<div class="dossier">
+    <div class="doc-head"><span class="mono">每日一测 · ${esc(date)}</span><span class="tag">${esc(c.sourceType)}</span></div>
+    <div class="meta">${esc(c.scene)} · ${who}${esc(c.speaker)}</div>
+    <blockquote class="claim">${esc(c.claim)}</blockquote>
+  </div>`;
+}
+function renderDaily(){
+  const date = localDateStr();
+  const c = dailyCaseFor(date);
+  const saved = loadDaily();
+  const rec = (saved.today && saved.today.date === date && saved.today.caseId === c.id) ? saved.today : null;
+  const streak = Number(saved.streak) || 0;
+  if(rec){
+    const resultWord = rec.timedOut ? '超时未判' : (rec.correct ? '判断正确' : '判断错误');
+    return `
+    <section class="screen">
+      <div class="tool-head">
+        <button class="back-btn" data-act="home">← 返回首页</button>
+        <span class="step-dots"><b>每日一测</b></span>
+      </div>
+      <h2 class="tool-title">今日已答</h2>
+      <p class="tool-sub">${esc(date)} · 连续打卡 ${streak} 天 · 同一天不能重答，明日再来。</p>
+      ${dailyDossierHtml(c, date)}
+      <div class="paper daily-result-paper">
+        <div class="daily-result-head"><span>DAILY CHECK · ${esc(date)}</span><span>${rec.correct ? '正确' : '未中'}</span></div>
+        <div class="daily-verdict-line"><b>${resultWord}</b><span>连续打卡 ${streak} 天</span></div>
+        <div class="daily-result-rows">
+          <div><span>我的判断</span><p>${esc(rec.choice)}</p></div>
+          <div><span>正确裁决</span><p>${esc(c.verdict)}</p></div>
+          <div><span>错因</span><p>${esc(c.errorType)}</p></div>
+          <div><span>正确事实</span><p>${esc(c.chain.correctFact)}</p></div>
+          <div><span>核验依据</span><p>${esc(c.chain.basis)}</p></div>
+          <div><span>语境</span><p>${esc(c.context)} · ${esc(c.reminder)}</p></div>
+        </div>
+      </div>
+      <div class="report-copy">
+        <button class="btn btn-primary btn-copy" data-act="daily-share">复制分享卡</button>
+      </div>
+      <button class="btn btn-ghost" data-act="home" style="margin-top:10px">返回首页</button>
+      <p class="boundary">本工具不自动判定真假，每日一测只做核查训练；连续打卡按本地日期记录。今日已答，刷新不会重答。</p>
+      <div class="foot-note">分享卡为纯文本，可粘贴到聊天或文档<br>它不替你判断真假，它培养你的审查思维。</div>
+    </section>`;
+  }
+  const msLeft = dailyRun.endAt ? Math.max(0, dailyRun.endAt - Date.now()) : DAILY_SECONDS * 1000;
+  const left = Math.max(1, Math.ceil(msLeft / 1000));
+  const verdicts = TRUTH.map(v => `<button class="verdict ${dailyRun.choice===v?'sel':''}" data-act="daily-choice" data-v="${v}">${v}</button>`).join('');
+  return `
+  <section class="screen">
+    <div class="tool-head">
+      <button class="back-btn" data-act="home">← 返回首页</button>
+      <span class="step-dots"><b>每日一测</b></span>
+    </div>
+    <h2 class="tool-title">30 秒判断这一条</h2>
+    <p class="tool-sub">按本地日期每天抽 1 条案例；同一天只答一次，提交后累计连续打卡天数。</p>
+    ${dailyDossierHtml(c, date)}
+    <div class="daily-timer-row"><span>30 秒倒计时</span><span>剩余 <b id="dailyTimer">${left} 秒</b></span></div>
+    <div class="daily-bar-wrap"><div class="daily-bar-fill" id="dailyBar" style="width:${Math.max(0, Math.min(100, (left / DAILY_SECONDS) * 100))}%"></div></div>
+    <div class="phase-title">我的判断</div>
+    <div class="verdicts">${verdicts}</div>
+    <button class="btn btn-primary" data-act="daily-submit" style="margin-top:12px" ${dailyRun.choice?'':'disabled'}>提交今日判断</button>
+    ${dailyRun.choice ? '' : '<p class="hint">先选一个判断，才能提交；30 秒到点未提交按“超时”记录。</p>'}
+    <p class="boundary">本工具不自动判定真假。每日一测只是核查训练：先凭证据判断，再看揭晓；同一天不重答。</p>
+    <div class="foot-note">按本地日期记录连续打卡 · 仅保存在本机 localStorage</div>
+  </section>`;
+}
+
 /* ---------- 首页：直接实测界面（30秒快检为主，闯关/历史为次级入口） ---------- */
 function renderHome(){
   const historyCount = loadHistory().length;
   const tokens = riskTokens(quick.raw);
   const canQuick = !!quick.raw.trim() && tokens.length > 0;
+  const dailyDone = !!dailyRecordForToday();
+  const dailyStreak = Number(loadDaily().streak) || 0;
   return `
   <section class="screen home">
     <div class="topline">CASE FILE · AI口供鉴定科</div>
     <h1 class="home-title home-title-sm">AI说什么，先贴上来。</h1>
+    <p class="home-subtitle">规则引擎当书记员 · 核查训练工具</p>
     <p class="home-lead">自动圈出日期、百分比、带单位的数字和绝对化说法，30 秒先查最可疑的一处。</p>
 
     <label class="field-label" for="homePaste">AI 回答原文</label>
@@ -1766,6 +2168,11 @@ function renderHome(){
       <span class="arrow">→</span>
     </button>
     <button class="home-deep-link" data-act="tool-open">想逐条查证？用五步深度查证 →</button>
+    <button class="campus-entry daily-entry" data-act="daily-open">
+      <span class="campus-tag">每日</span>
+      <span class="campus-body"><b>每日一测 · 30秒判断 1 条案例</b><small>${dailyDone ? '今日已答' : '按本地日期抽题'} · 连续打卡 ${dailyStreak} 天</small></span>
+      <span class="arrow">→</span>
+    </button>
 
     <div class="home-secondary">
       <button class="quiz-entry" data-act="quiz-open">
@@ -1866,6 +2273,7 @@ function renderQuickCheck(){
     <button class="btn btn-primary" style="margin-top:14px" data-act="quick-make" ${quick.verdict?'':'disabled'}>生成结果卡</button>
     ${quick.verdict ? '' : '<p class="hint">先选一个判断，才能生成结果卡。</p>'}
     <p class="boundary">本工具不自动判定真假，只帮你把最可疑的一处查清楚；未查证的部分仍需深度查证。</p>
+    <button class="home-deep-link" data-act="quick-deep">用五步深度查证（带原文）→</button>
   </section>`;
 }
 
@@ -1911,6 +2319,7 @@ function renderQuickResult(){
       <button class="btn btn-ghost" data-act="home">返回修改</button>
       <button class="btn btn-primary" data-act="quick-next">${nextLabel}</button>
     </div>
+    <button class="home-deep-link" data-act="quick-deep">用五步深度查证（带原文）→</button>
     <div class="foot-note">结果卡为纯文本，可粘贴到聊天或文档<br>未走五步深度查证，结论仅供参考。</div>
   </section>`;
 }
@@ -1963,7 +2372,8 @@ function renderToolPaste(){
 }
 
 function renderSentenceList(){
-  const segs = splitSegments(tool.raw);
+  const all = splitSegmentsAll(tool.raw);
+  const segs = all.slice(0, SEGMENT_LIMIT);
   const full = tool.claims.length >= 5;
   if(!segs.length){
     return `<div class="claim-empty">原文太短，直接在下面手动输入一条说法。</div>`;
@@ -1975,7 +2385,10 @@ function renderSentenceList(){
       ${esc(s)}${added?'<span class="s-added">已加入</span>':''}
     </button>`;
   }).join('');
-  return `<div class="sentence-list">${rows}</div>`;
+  const trunc = all.length > SEGMENT_LIMIT
+    ? `<p class="hint">候选说法较多，仅显示前 ${SEGMENT_LIMIT} 条（共 ${all.length} 条）；其余请从原文手动输入。</p>`
+    : '';
+  return `<div class="sentence-list">${rows}</div>${trunc}`;
 }
 
 function renderToolPick(){
@@ -2037,7 +2450,7 @@ function renderToolVerify(){
     const st = c.steps[m.id];
     const isFocus = blind && blind.ids.indexOf(m.id) >= 0;
     return `<div class="step ${st.on?'on':''}">
-      <div class="step-top" data-act="t-step" data-step="${m.id}">
+      <div class="step-top" data-act="t-step" data-step="${m.id}" role="button" tabindex="0" aria-pressed="${st.on?'true':'false'}">
         <span class="step-check"></span>
         <span class="step-name">${m.name}</span>
         ${isFocus ? '<span class="step-focus">重点提醒</span>' : ''}
@@ -2128,6 +2541,7 @@ function renderToolVerify(){
           ${EVIDENCE_STANCES.map(v => `<button class="chip ${ev.stance===v?'sel':''}" data-act="t-stance" data-v="${v}">${v}</button>`).join('')}
         </div>
       </div>
+      <p class="ev-note">证据卡只是核查路径记录，不是权威证明；请以原始来源为准。</p>
     </div>
 
     <div class="phase-title">第三步 · 裁决</div>
@@ -2149,6 +2563,8 @@ function renderToolVerify(){
 
 function renderHistoryList(){
   const list = loadHistory();
+  const totalCount = list.length;
+  const shownList = list.slice(0, HISTORY_LIMIT);
   const stats = loadBlindStats();
   const top = blindTop(stats);
   const blindText = stats.reports === 0
@@ -2157,8 +2573,24 @@ function renderHistoryList(){
   const bars = stats.reports
     ? '<div class="blind-bars">' + METHODS.map(m => `<span class="blind-chip ${top && top.ids.indexOf(m.id) >= 0 ? 'top' : ''}">${m.name} 漏查 ${stats[m.id] || 0}</span>`).join('') + '</div>'
     : '';
-  const items = list.length
-    ? list.map(h => {
+  const clearHtml = totalCount
+    ? (tool.historyClearArmed
+      ? `<div class="history-clear-confirm">
+          <p>确定清空全部 ${totalCount} 条历史记录？清空后无法恢复，刷新后仍为空。</p>
+          <div class="tool-actions">
+            <button class="btn btn-ghost" data-act="history-clear-cancel">取消</button>
+            <button class="btn btn-primary" data-act="history-clear-confirm">确认清空</button>
+          </div>
+        </div>`
+      : `<div class="history-clear-row"><button class="btn btn-ghost" data-act="history-clear-arm">一键清空历史</button></div>`)
+    : '';
+  const truncNote = totalCount > HISTORY_LIMIT
+    ? `<p class="hint">历史记录较多，仅显示前 ${HISTORY_LIMIT} 条（共 ${totalCount} 条）。</p>`
+    : (totalCount >= HISTORY_LIMIT
+      ? `<p class="hint">历史最多保留最近 ${HISTORY_LIMIT} 条；当前仅显示前 ${HISTORY_LIMIT} 条，更早记录已截断。</p>`
+      : '');
+  const items = shownList.length
+    ? shownList.map(h => {
         const r = h.report || {};
         if(r.type === 'quick' || r.quick){
           const q = r.quick || {};
@@ -2182,7 +2614,7 @@ function renderHistoryList(){
           <button class="hi-del" data-act="history-del" data-id="${esc(h.id)}">删除</button>
         </div>`;
       }).join('')
-    : '<div class="empty-history">还没有历史报告。完成一次自带口供查证后，报告会自动保存在这台设备上。</div>';
+    : '<div class="empty-history">还没有历史报告。完成一次查证或快检后，报告会自动保存在这台设备上。</div>';
   return `
   <section class="screen">
     <div class="tool-head">
@@ -2191,6 +2623,7 @@ function renderHistoryList(){
     </div>
     <h2 class="tool-title">历史鉴定档案</h2>
     <p class="tool-sub">查看历史不会重复保存；删除只影响这台设备上的记录。</p>
+    ${clearHtml}
 
     <div class="blind-block">
       <h3>个人盲区档案</h3>
@@ -2199,6 +2632,7 @@ function renderHistoryList(){
     </div>
 
     <div class="history-list">${items}</div>
+    ${truncNote}
     <p class="boundary">历史报告保存在浏览器 localStorage 中，不上传、不联网。</p>
   </section>`;
 }
@@ -2748,6 +3182,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if(act === 'quick-copy'){ copyQuickCard(btn); return; }
+  if(act === 'quick-deep'){ openDeepFromQuick(); return; }
   if(act === 'quick-next'){
     const targets = quickTargets();
     const allDone = quickAllDone();
@@ -2764,19 +3199,38 @@ document.addEventListener('click', function(e){
       }
     }
     /* 全部查完、单个可疑点或手动选择：进入五步深度查证，不循环 */
-    if(quick.raw.trim()) tool.raw = quick.raw;
-    if(quick.raw === CAMPUS_NOTICE_RAW && !tool.source.trim()) tool.source = CAMPUS_NOTICE_SOURCE;
-    tool.claims = [];
-    tool.idx = 0;
-    tool.report = null;
-    tool.historyView = null;
-    goPhase('tool-paste');
+    openDeepFromQuick();
+    return;
+  }
+
+  /* 每日一测 */
+  if(act === 'daily-open'){ openDaily(); return; }
+  if(act === 'daily-choice'){
+    if(state.phase === 'daily' && !dailyRecordForToday()){
+      dailyRun.choice = btn.dataset.v || null;
+      render();
+    }
+    return;
+  }
+  if(act === 'daily-submit'){
+    if(state.phase === 'daily' && dailyRun.choice && !dailyRecordForToday()){
+      submitDaily(dailyRun.choice);
+      goPhase('daily');
+    }
+    return;
+  }
+  if(act === 'daily-share'){
+    const date = localDateStr();
+    const c = dailyCaseFor(date);
+    const saved = loadDaily();
+    const rec = (saved.today && saved.today.date === date && saved.today.caseId === c.id) ? saved.today : null;
+    if(rec) copyTextWithFeedback(buildDailyShareText(c, rec, Number(saved.streak) || 0), btn, '复制分享卡', '已复制分享卡');
     return;
   }
 
   /* 历史鉴定档案 */
-  if(act === 'history-open'){ goPhase('tool-history'); return; }
-  if(act === 'history-view'){ tool.historyId = btn.dataset.id || ''; goPhase('tool-history-detail'); return; }
+  if(act === 'history-open'){ tool.historyClearArmed = false; goPhase('tool-history'); return; }
+  if(act === 'history-view'){ tool.historyClearArmed = false; tool.historyId = btn.dataset.id || ''; goPhase('tool-history-detail'); return; }
   if(act === 'history-del'){
     const id = btn.dataset.id || '';
     persistHistory(loadHistory().filter(h => h.id !== id));
@@ -2786,6 +3240,27 @@ document.addEventListener('click', function(e){
     }else{
       render();
     }
+    return;
+  }
+  if(act === 'history-clear-arm'){
+    if(loadHistory().length){ tool.historyClearArmed = true; render(); }
+    return;
+  }
+  if(act === 'history-clear-cancel'){
+    tool.historyClearArmed = false;
+    render();
+    return;
+  }
+  if(act === 'history-clear-confirm'){
+    tool.historyClearArmed = false;
+    tool.historyView = null;
+    tool.historyId = '';
+    try{
+      localStorage.removeItem(HISTORY_KEY);
+      localStorage.removeItem(BLIND_KEY);
+    }catch(e){}
+    if(state.phase === 'tool-history-detail') goPhase('tool-history');
+    else render();
     return;
   }
   if(act === 'copy-md'){ copyReportMd(btn); return; }
@@ -2878,7 +3353,7 @@ document.addEventListener('click', function(e){
 
 /* 圈出的可疑点支持键盘 Enter/空格 触发 */
 document.addEventListener('keydown', function(e){
-  if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-act="quick-token"]')){
+  if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-act="quick-token"], .step-top')){
     e.preventDefault();
     e.target.click();
   }
@@ -2938,8 +3413,61 @@ document.addEventListener('input', function(e){
   }
 });
 
+/* ---------- 隐藏自检：?selftest，约 24 条正反例，不联网、不写历史 ---------- */
+const OLD_SCHOOL_NAME = '桂' + '林' + '理' + '工' + '大' + '学';
+const SELFTEST_CASES = [
+  { n: '日期：12月17日应检出', fn: () => riskTokens('活动安排在12月17日').includes('12月17日') },
+  { n: '时间：19:00整体检出且不拆成19/00', fn: () => { const t = riskTokens('19:00开始'); return t.length === 1 && t[0] === '19:00'; } },
+  { n: '百分比：45%应检出', fn: () => riskTokens('增长45%').includes('45%') },
+  { n: '带单位数字：30分钟应整体检出', fn: () => riskTokens('提前30分钟到场').includes('30分钟') },
+  { n: '纯数字反例：编号 37 不标', fn: () => riskTokens('编号 37').length === 0 },
+  { n: '纯数字反例：版本 2 不标', fn: () => riskTokens('版本 2').length === 0 },
+  { n: '绝对化正例：务必应检出', fn: () => riskTokens('务必参加').includes('务必') },
+  { n: '绝对化正例：全部应检出', fn: () => riskTokens('全部完成').includes('全部') },
+  { n: '正常搭配反例：一定程度上不标', fn: () => riskTokens('一定程度上有效').length === 0 },
+  { n: '正常搭配反例：所有权不标', fn: () => riskTokens('所有权归公司').length === 0 },
+  { n: '正常搭配反例：绝对路径不标', fn: () => riskTokens('请使用绝对路径').length === 0 },
+  { n: '正常搭配反例：绝对值不标', fn: () => riskTokens('计算绝对值').length === 0 },
+  { n: '混合正常搭配整句不误标', fn: () => riskTokens('一定程度上保护所有权并使用绝对路径').length === 0 },
+  { n: '真绝对化正例：这是绝对的应检出', fn: () => riskTokens('这是绝对的').includes('绝对') },
+  { n: '切句正例：只按句号切成 2 句', fn: () => splitSentences('第一句！第二句？第三句。第四句。').length === 2 },
+  { n: '切句反例：分号问号感叹号不切', fn: () => { const a = splitSentences('甲；乙？丙！丁。'); return a.length === 1 && a[0].text === '甲；乙？丙！丁。'; } },
+  { n: '所在原句：分号不截断', fn: () => sentenceAround('通知19:00开始；请准时。下一句。', 2, 7) === '通知19:00开始；请准时。' },
+  { n: '关键词：不搜整句且保留日期时间', fn: () => { const q = extractQuickKeywords('【考核通知】某大学双创中心主持人考核定于12月17日19:00在路演厅举行，请全体同学务必提前30分钟到场。'); return !q.includes('请全体同学') && q.includes('12月17日') && q.includes('19:00'); } },
+  { n: '关键词：排除绝对化词', fn: () => !extractQuickKeywords('请务必提前30分钟到场').includes('务必') },
+  { n: '未检出提示：未检出≠可信且保留未经核实', fn: () => { const old = quick.raw; quick.raw = '这是一段普通说明'; const h = homeQuickHint(); const z = renderRiskZone(quick.raw, true, -1); quick.raw = old; return h.includes('未检出') && h.includes('未经核实') && z.includes('未检出高风险词 ≠ 可信') && z.includes('未经核实'); } },
+  { n: '结果卡无依据保留未经核实标识', fn: () => quickCardText({ mode:'tokens', date:'2026-01-01', token:'12月17日', kind:'日期', sentence:'x', verdict:'有误', note:'' }).includes('未经核实') },
+  { n: '分享卡含核心句且无真校名', fn: () => { const dt = localDateStr(); const t = buildDailyShareText(dailyCaseFor(dt), { date: dt, choice: '证据不足', correct: false, timedOut: false }, 1); return t.includes('它不替你判断真假，它培养你的审查思维') && !t.includes(OLD_SCHOOL_NAME); } },
+  { n: '案例 12 条且无真校名', fn: () => CASES.length === 12 && !CASES.some(c => JSON.stringify(c).includes(OLD_SCHOOL_NAME)) },
+  { n: '规则：经费 60 且四档裁决/三档闯关配置完整', fn: () => RULES.budget === 60 && TOOL_VERDICTS.length === 4 && TOOL_VERDICTS.includes('证据不足') && TRUTH.length === 3 }
+];
+function runSelfTest(){
+  const results = SELFTEST_CASES.map(t => {
+    let pass = false;
+    try{ pass = !!t.fn(); }catch(e){ pass = false; }
+    return { name: t.n, pass: pass };
+  });
+  return { total: results.length, passed: results.filter(x => x.pass).length, results: results };
+}
+function renderSelfTest(){
+  const r = runSelfTest();
+  const rows = r.results.map((x, i) => `<div class="selftest-item ${x.pass ? 'pass' : 'fail'}"><b>${x.pass ? 'PASS' : 'FAIL'} ${pad2(i+1)}</b>${esc(x.name)}</div>`).join('');
+  return `<section class="screen">
+    <div class="topline">CASE FILE · 内部自检</div>
+    <h1 class="home-title home-title-sm">规则自检</h1>
+    <p class="tool-sub">隐藏自检页 · 仅本地运行 · ${r.passed} / ${r.total} 通过</p>
+    <div class="selftest-list">${rows}</div>
+    <p class="boundary">本页由 index.html?selftest 触发，不联网、不调用 AI、不写入历史。</p>
+  </section>`;
+}
+window.runSelfTest = runSelfTest;
+
 /* ---------- 启动 ---------- */
-render();
+if(location.search.indexOf('selftest') >= 0){
+  mainEl().innerHTML = renderSelfTest();
+}else{
+  render();
+}
 </script>
 </body>
 </html>
