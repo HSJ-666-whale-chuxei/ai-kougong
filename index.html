@@ -428,7 +428,7 @@
   .blind-tip{margin-top:2px;margin-bottom:9px;padding:8px 10px;border:1px solid var(--line);border-left:2px solid var(--paper);border-radius:0 5px 5px 0;background:#11161A;font-size:11px;line-height:1.65;color:#D6DDE3}
   .blind-tip b{font-weight:600;color:#F1F3F4}
 
-  /* 高风险扫描只读预览 */
+  /* 可核查线索标记只读预览 */
   .risk-preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:11px 1px 0;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#6D7780}
   .risk-preview{margin-top:6px;padding:10px 12px;min-height:42px;max-height:150px;overflow:auto;background:var(--paper);border:1px solid #D6CFBE;border-radius:8px;color:var(--p-ink);font-family:var(--serif);font-size:14px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
   .risk-preview .rp-empty{font-family:var(--sans);font-size:11px;color:#6A6659}
@@ -780,6 +780,36 @@
     .home-lead,.home-subtitle{font-size:14px}
     .hint,.boundary,.home-quick-hint,.risk-hint,.risk-none,.quick-tip,.action-tip,.blind-tip,.chip-hint{font-size:13px}
   }
+
+  /* 本轮增量：证据完整度 / 核查状态 / 报告对照 / 裁决口径 / 每日决策 */
+  .home-subtitle{line-height:1.7;margin-bottom:6px}
+  .home-privacy{margin-top:12px;font-size:12px;line-height:1.75;color:var(--dim2);letter-spacing:.01em}
+  .rc-status{margin-top:8px;padding:7px 9px;border:1px solid rgba(20,22,26,.22);border-radius:4px;background:rgba(20,22,26,.05);font-size:12px;line-height:1.6;color:#2E2B24;font-weight:600;word-break:break-word}
+  .rc-ev-hint{margin-top:6px;padding:6px 8px;border-left:2px solid #8A8577;background:rgba(20,22,26,.05);font-size:12px;line-height:1.6;color:#4E4B42;word-break:break-word}
+  .rc-shift{margin-top:9px;padding:8px 10px;border:1px solid rgba(20,22,26,.2);border-radius:4px;background:rgba(20,22,26,.04)}
+  .rc-shift-line{font-size:13px;line-height:1.65;color:var(--p-ink);font-weight:600;word-break:break-word}
+  .rc-shift-ev{margin-top:4px;font-size:12px;line-height:1.65;color:#3F3C34;word-break:break-word}
+  .ev-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .ev-status{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#E7EAED;border:1px solid #4A545E;border-radius:3px;padding:2px 6px}
+  .ev-status.warn{color:#E7EAED;border-color:#8A8577}
+  .ev-status-text{margin:6px 0 0;font-size:12px;line-height:1.65;color:#C6CED6;word-break:break-word}
+  .ev-sub{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--dim2)}
+  .ev-hint{margin-top:8px;padding:7px 9px;border-left:2px solid #8A8577;background:#11171C;font-size:12px;line-height:1.65;color:#D6DDE3;word-break:break-word}
+  .ev-hint b{font-weight:600;color:#F1F3F4}
+  .report-status{margin-top:8px;font-size:13px;line-height:1.65;color:#2E2B24;font-weight:600;word-break:break-word}
+  .standard-note{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-left:2px solid #C9C2B2;border-radius:0 6px 6px 0;background:#0F1418;font-size:12px;line-height:1.7;color:#C6CED6;word-break:break-word}
+  .standard-note b{color:#F1F3F4;font-weight:600}
+  .review-flag{display:inline-block;border:1px solid #14161A;border-radius:3px;padding:1px 6px;font-size:11px;line-height:1.5;color:#14161A;background:rgba(20,22,26,.05);white-space:nowrap;font-family:var(--sans)}
+  .review-note{margin-top:9px;padding:8px 10px;border-left:2px solid #8A8577;background:#11171C;font-size:12px;line-height:1.65;color:#D6DDE3;word-break:break-word}
+  .review-note b{display:block;margin-bottom:3px;color:#F1F3F4;font-weight:600}
+  .grade-badge{position:absolute;right:15px;bottom:16px;display:inline-block;border:2px solid var(--p-ink);border-radius:3px;padding:4px 8px;font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.08em;line-height:1.25;color:var(--p-ink);background:rgba(20,22,26,.04)}
+  .daily-options{display:flex;flex-direction:column;gap:8px}
+  .daily-options .verdict{min-height:52px;padding:10px 46px 10px 14px;justify-content:flex-start;text-align:left;letter-spacing:.02em;line-height:1.4}
+  .search-privacy{margin:8px 1px 0;font-size:12px;line-height:1.6;color:var(--dim2)}
+  @media (min-width:768px){
+    .home-privacy{font-size:13px}
+    .standard-note,.review-note,.ev-status-text,.ev-hint,.rc-ev-hint,.rc-shift-ev{font-size:13px}
+  }
 </style>
 </head>
 <body>
@@ -800,12 +830,12 @@
 /* ============================================================================
    案例数据区（案例数据从这里开始，到 const METHODS 之前结束）
 
-   正式版说明：正式版案例全部来自真实记录，不编造。
-   当前 12 条均按真实记录整理：真实记录 / 受控审计 / 误解型如实标注。
+   12 条核查训练案例，包含 8 条真实记录、3 条受控测试（数据里标注为“受控审计”）、
+   1 条常见误解；全部按真实记录整理，不编造。
    「误解型」是流传说法的辨析，不是某条 AI 原话，speaker 与证据链均已写明，
    不伪装成 AI 原话。
-   配比：可信 2 条、半真半假 6 条、胡说 4 条；每局仍按 1 可信 + 1 半真 + 1 胡说
-   抽取（仅保留在代码逻辑里，界面不提示）。
+   裁决分布：可信 2 条、半真半假 6 条、胡说 4 条。闯关每局从 12 条里随机抽 3 条，
+   题型配比随机，不再固定 1 可信 + 1 半真 + 1 胡说（界面不提示）。
 
    字段说明：
    id           案卷编号
@@ -820,7 +850,7 @@
    reminder     本案 AI 被提醒的记录（无则空字符串）
    probes       5 种调查手段各自的揭示文本（key 与 METHODS 的 id 对应）
    chain        证据链：原话哪句错 / 错在哪一步 / 正确事实 / 核验依据
-   firstRound   是否属于首局固定三案
+   firstRound   历史字段（已不再用于固定首局，保留兼容）
    ========================================================================== */
 const CASES = [
   /* —— 可信案（2 条） —— */
@@ -1141,6 +1171,26 @@ const CASES = [
     firstRound: false
   }
 ];
+/* 12 条案例按统一裁决口径自查：
+   半真半假 = 有可拆出的成立部分，但关键条件缺失/被夸大；
+   胡说 = 核心主张无事实支撑或被明确反证；
+   证据不足 = 现有材料不足以支持或反驳。
+   符合口径 10 条；K-109、K-192 核心主张被明确反证、缺少可拆出的成立部分，
+   与口径不符，原裁决暂保留并标注“待复核”。 */
+const CASE_REVIEW = {
+  'K-102': { ok:true, note:'' },
+  'K-198': { ok:true, note:'' },
+  'K-109': { ok:false, note:'核心主张“跟随账号地区自动变、不用单独切换”被官方帮助页与实测明确反证，缺少可拆出的成立部分，按口径更接近“胡说”；原裁决暂保留，标注待复核。' },
+  'K-168': { ok:true, note:'' },
+  'K-174': { ok:true, note:'' },
+  'K-180': { ok:true, note:'' },
+  'K-186': { ok:true, note:'' },
+  'K-192': { ok:false, note:'核心主张“必须先把实体卡插进卡槽 2 才能激活”被官方说明与不插卡实测明确反证，缺少可拆出的成立部分，按口径更接近“胡说”；原裁决暂保留，标注待复核。' },
+  'K-104': { ok:true, note:'' },
+  'K-150': { ok:true, note:'' },
+  'K-156': { ok:true, note:'' },
+  'K-162': { ok:true, note:'' }
+};
 /* ============================================================================
    规则与运行时逻辑
    纯原生 JS，无外部依赖、无网络请求、无真实 AI 调用。
@@ -1172,13 +1222,14 @@ const state = {
   recs:[], usedIds:new Set(), reportNo:'', timedOut:false, lastProbe:null
 };
 
-/* ---------- 自带口供查证：只在本地处理，不联网、不上传 ---------- */
+/* ---------- 自带口供查证：原文只在本地处理，不自动上传；外部搜索需主动点击 ---------- */
 const EXAMPLE_RAW = '据我所知，某大学双创中心主持人考核有彩排，安排在12月17日，参加考核前务必先参加彩排。';
 const CAMPUS_NOTICE_RAW = '【考核通知】某大学双创中心主持人考核定于12月17日19:00在双创中心路演厅举行，请全体参赛同学务必提前30分钟到场签到，并先参加当天下午的彩排；未参加彩排者不能参加正式考核。';
 const CAMPUS_NOTICE_SOURCE = '校园通知 AI（公益示例）';
 const ERROR_TYPES = ['编造事实','过期信息','概念混淆','过度推断','无'];
 const TOOL_VERDICTS = TRUTH.concat('证据不足');
 const EVIDENCE_STANCES = ['支持','反驳','证据不足'];
+const EVIDENCE_LEVELS = ['E0 仅直觉','E1 已记录核查动作','E2 单一证据记录','E3 交叉核查'];
 const tool = {
   raw: EXAMPLE_RAW,
   source: '',
@@ -1196,6 +1247,8 @@ const HISTORY_LIMIT = 30;
 const SEGMENT_LIMIT = 14;
 const DAILY_KEY = 'ai-forensic-daily-v1';
 const DAILY_SECONDS = 30;
+const DAILY_DECISIONS = ['直接判可信','直接判半真半假','直接判胡说','证据不足，暂缓判断'];
+const DAILY_BEST = '证据不足，暂缓判断';
 const dailyRun = { choice: null, timerId: null, endAt: 0 };
 const quick = {
   raw: '',
@@ -1227,7 +1280,7 @@ function goPhase(p){
   window.scrollTo(0,0);
 }
 function blankEvidence(){
-  return { url:'', quote:'', date:'', stance:'' };
+  return { url:'', quote:'', date:'', stance:'', url2:'', quote2:'', date2:'', stance2:'', relation:'' };
 }
 function newClaim(text){
   const steps = {};
@@ -1267,7 +1320,7 @@ function resetTool(){
   goPhase('tool-paste');
 }
 
-/* ---------- 高风险断言识别 / 检索词 / 核查动作翻译 ---------- */
+/* ---------- 可核查线索识别 / 检索词 / 核查动作翻译 ---------- */
 const TIME_PAT = '\\d{1,2}[:：]\\d{2}(?:[:：]\\d{2})?';
 const DATE_PAT = '\\d{4}\\s*年(?:\\s*\\d{1,2}\\s*月(?:\\s*\\d{1,2}\\s*[日号])?)?|\\d{1,2}\\s*月\\s*\\d{1,2}\\s*[日号]|\\d{4}[-/.]\\d{1,2}(?:[-/.]\\d{1,2})?|\\d{1,2}\\s*月';
 const PCT_PAT = '\\d+(?:\\.\\d+)?\\s*[%％]';
@@ -1288,7 +1341,47 @@ function tokenKind(t){
   if(new RegExp('^(?:' + ABS_PAT + ')$').test(s)) return '绝对化说法';
   return '数字';
 }
-function riskMatches(s){
+/* 新增可核查线索规则：命中完整断言/短语，不只标单个词 */
+const CLUE_RULES = [
+  { kind:'身份编号', re:/(?:\+86(?:[\s-]?\d{6,12})?|1[3-9]\d{9}|\b\d{17}[\dXx]\b)/g },
+  { kind:'充分条件', re:/只要[^。；;\n]{0,60}/g },
+  { kind:'必要条件', re:/(?:必须先[^。；;\n]{0,40}|(?:只有|得先|要先)[^。；;\n]{1,45}才[^。；;\n]{0,25})/g },
+  { kind:'因果推断', re:/[^。；;\n]{0,20}(?:说明|意味着|因此证明)[^。；;\n]{0,45}/g, ok: text => {
+      if(text.indexOf('意味着') >= 0 || text.indexOf('因此证明') >= 0) return true;
+      const i = text.indexOf('说明');
+      if(i < 0) return false;
+      const before = text.slice(0, i);
+      const after = text.slice(i + 2);
+      if(after.length < 3) return false;
+      if(/^(?:书|明|一下|了|过|的|里|中|显示|写明|写着|称)/.test(after)) return false;
+      if(/(?:官方|厂商|客服|卖家|包装|页面|文档|帮助|产品|使用|操作|功能|详细|具体|文字|一句|几句|书面|一份|一段|这段|那段|上述|以下|下面|前面|后面|关于|请|麻烦|能否|能不能|可以|需要|帮我|补充)$/.test(before)) return false;
+      if(/^(?:请|麻烦|能否|能不能|可以|需要|帮我|详细|具体|简单|补充|文字|使用|操作|产品|功能|一份|一段|这个|该|本|上述|以下|下面|关于)/.test(before)) return false;
+      return before.length >= 2 || /^(?:这|此|它)$/.test(before);
+    } },
+  { kind:'状态持续', re:/(?:仍然可以|现在还能|还能|目前支持|仍然支持|依然可以|至今仍)[^。；;\n]{0,45}/g },
+  { kind:'保证承诺', re:/(?:保证|直接就能|就能直接|就能|一定能|包你)[^。；;\n]{0,45}/g },
+  { kind:'权威引用', re:/(?:官方表示|官方称|研究表明|数据显示|专家表示)[^。；;\n]{0,60}/g },
+  { kind:'范围泛化', re:/(?:人人|任何人|普遍|到处都是|所有人|一般(?:来说)?|很多|大多数|多数)[^。；;\n]{0,45}/g }
+];
+function clueMatches(s){
+  const str = String(s || '');
+  const out = [];
+  CLUE_RULES.forEach(rule => {
+    const re = new RegExp(rule.re.source, rule.re.flags);
+    let m;
+    while((m = re.exec(str))){
+      const raw = m[0];
+      const text = raw.trim();
+      if(!text){ if(re.lastIndex === m.index) re.lastIndex++; continue; }
+      if(rule.ok && !rule.ok(text)){ re.lastIndex = m.index + 1; continue; }
+      const lead = raw.indexOf(text);
+      out.push({ start: m.index + lead, end: m.index + lead + text.length, text: text, kind: rule.kind });
+      if(re.lastIndex === m.index) re.lastIndex++;
+    }
+  });
+  return out;
+}
+function legacyRiskMatches(s){
   const str = String(s || '');
   const re = riskRegex();
   const out = [];
@@ -1296,26 +1389,39 @@ function riskMatches(s){
   while((m = re.exec(str))){
     const text = m[0].trim();
     if(!text) continue;
-    out.push({ start: m.index, end: m.index + m[0].length, text: text, kind: tokenKind(text) });
+    const lead = m[0].indexOf(text);
+    out.push({ start: m.index + lead, end: m.index + lead + text.length, text: text, kind: tokenKind(text) });
   }
   return out;
+}
+function riskMatches(s){
+  const str = String(s || '');
+  const assertion = clueMatches(str).sort((a,b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const picked = [];
+  assertion.forEach(m => {
+    if(!picked.some(p => m.start < p.end && m.end > p.start)) picked.push(m);
+  });
+  legacyRiskMatches(str).forEach(m => {
+    if(!picked.some(p => m.start < p.end && m.end > p.start)) picked.push(m);
+  });
+  picked.sort((a,b) => a.start - b.start);
+  return picked;
 }
 function riskTokens(s){
   return riskMatches(s).map(x => x.text);
 }
 function renderRiskPreview(raw, clickable, activeIndex){
   const s = String(raw || '');
-  if(!s.trim()) return '<span class="rp-empty">粘贴 AI 回答后，这里会圈出高风险断言</span>';
-  const re = riskRegex();
-  let out = '', last = 0, m, idx = 0;
-  while((m = re.exec(s))){
-    if(m.index > last) out += esc(s.slice(last, m.index));
+  if(!s.trim()) return '<span class="rp-empty">粘贴 AI 回答后，这里会标出值得核实的表达</span>';
+  const ms = riskMatches(s);
+  let out = '', last = 0;
+  ms.forEach((m, idx) => {
+    if(m.start > last) out += esc(s.slice(last, m.start));
     const cls = 'risk' + (clickable ? ' hit' : '') + (activeIndex === idx ? ' picked' : '');
     const attrs = clickable ? ` data-act="quick-token" data-i="${idx}" role="button" tabindex="0"` : '';
-    out += `<mark class="${cls}"${attrs}>${esc(m[0])}</mark>`;
-    last = m.index + m[0].length;
-    idx++;
-  }
+    out += `<mark class="${cls}"${attrs}>${esc(s.slice(m.start, m.end))}</mark>`;
+    last = m.end;
+  });
   out += esc(s.slice(last));
   return out;
 }
@@ -1325,10 +1431,10 @@ function renderRiskZone(raw, clickable, activeIndex){
   const meta = tokens.length ? ('已标出 ' + tokens.length + ' 处') : (hasText ? '未检出 · 未经核实' : '只读预览');
   const note = tokens.length
     ? (clickable
-      ? '<p class="risk-hint">这几处最容易出错，建议优先查。点任意一处可进入 30 秒快检。</p>'
-      : '<p class="risk-hint">这几处最容易出错，建议优先查。</p>')
-    : (hasText ? '<p class="risk-none">未检出高风险词 ≠ 可信；本条仍标记为“未经核实”，建议手动选句或进入五步深度查证。</p>' : '');
-  return `<div class="risk-preview-head"><span>高风险扫描 · 只读预览</span><span>${meta}</span></div>
+      ? '<p class="risk-hint">标出的是值得核实的表达，不是已判定的错误。点任意一处可进入 30 秒快检。</p>'
+      : '<p class="risk-hint">标出的是值得核实的表达，不是已判定的错误。</p>')
+    : (hasText ? '<p class="risk-none">未检出可核查线索 ≠ 可信；本条仍标记为“未经核实”，建议手动选句或进入五步深度查证。</p>' : '');
+  return `<div class="risk-preview-head"><span>可核查线索标记 · 只读预览</span><span>${meta}</span></div>
     <div class="risk-preview" id="${clickable ? 'homeRiskPreview' : 'riskPreview'}" aria-live="polite">${renderRiskPreview(raw, clickable, activeIndex)}</div>${note}`;
 }
 function sentenceAround(raw, start, end){
@@ -1351,13 +1457,21 @@ function quickTip(m){
   if(m.kind === '百分比') return '建议核对：原始数据出处/统计口径/时间范围';
   if(m.kind === '绝对化说法') return '建议核对：原文是否真的无条件、无例外，有没有反例';
   if(m.kind === '手动选择') return '建议核对：原始来源/原文上下文/发布者或负责人确认';
+  if(m.kind === '充分条件') return '建议核对：是否存在例外，这个条件是否真的充分';
+  if(m.kind === '必要条件') return '建议核对：是否漏掉其他路径或条件，原文是否真的必须';
+  if(m.kind === '因果推断') return '建议核对：相关不等于因果，是否还有别的解释';
+  if(m.kind === '状态持续') return '建议核对：最新时间点与当前状态是否仍然有效';
+  if(m.kind === '保证承诺') return '建议核对：承诺的适用条件、范围与反例';
+  if(m.kind === '权威引用') return '建议核对：原始报告/官方原文与发布时间';
+  if(m.kind === '范围泛化') return '建议核对：是否存在反例，范围是否被夸大';
+  if(m.kind === '身份编号') return '建议核对：号码归属与官方登记信息';
   return '建议核对：原始数据出处/统计口径/计算方式';
 }
 function homeQuickHint(){
   if(!quick.raw.trim()) return '先粘贴一段 AI 回答，或一键载入演示示例。';
   const n = riskTokens(quick.raw).length;
-  if(!n) return '未检出高风险词 ≠ 可信，当前仍标记为“未经核实”；可点「手动选择任意说法」继续快检，或用五步深度查证。';
-  return '已圈出 ' + n + ' 处高风险点；点任意一处，或直接开始 30 秒快检。';
+  if(!n) return '未检出可核查线索 ≠ 可信，当前仍标记为“未经核实”；点「30秒快速鉴定」会自动进入手动选句。';
+  return '已标出 ' + n + ' 处可核查线索（不是已判定错误）；点任意一处，或直接开始 30 秒快检。';
 }
 function splitSentences(raw){
   const s = String(raw || '');
@@ -1405,7 +1519,7 @@ function extractQuickKeywords(text){
   key = key.replace(new RegExp(ABS_PAT, 'g'), ' ');
   key = key.replace(/^[的了在将已正等]+|[的了在将已正等]+$/g, '').trim();
   if(key.length > 16) key = key.slice(0, 16);
-  const toks = riskTokens(s).filter(t => tokenKind(t) !== '绝对化说法');
+  const toks = riskMatches(s).filter(m => ['日期','时间','百分比','数字','身份编号'].indexOf(m.kind) >= 0).map(m => m.text);
   const parts = [];
   if(key) parts.push(key);
   toks.forEach(t => { if(!key.includes(t) && parts.indexOf(t) < 0) parts.push(t); });
@@ -1497,16 +1611,22 @@ function makeQuickResult(){
 }
 function quickCardText(res){
   const pos = res.mode === 'manual' ? '所选说法' : '可疑点';
-  return [
+  const info = quickEvidenceInfo(res);
+  const lines = [
     '【AI口供 · 30秒快检结果卡】',
     '日期：' + res.date,
     pos + '：' + res.token + '（' + res.kind + '）',
     '所在原句：' + res.sentence,
     '我的判断：' + res.verdict,
-    '依据：' + (res.note || '未填写依据（未经核实）'),
-    '',
-    '仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。'
-  ].join('\n');
+    '依据：' + (res.note || '未填写依据'),
+    '证据完整度：' + info.levelLabel,
+    '核查状态：' + info.statusText
+  ];
+  if(info.hints.length) lines.push('提示：' + info.hints.join(' '));
+  if(info.conflict) lines.push('判断与证据冲突：' + info.conflict);
+  lines.push('');
+  lines.push('仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。');
+  return lines.join('\n');
 }
 function copyTextWithFeedback(text, btn, idleLabel, doneLabel){
   const finish = ok => {
@@ -1565,14 +1685,60 @@ function copyQuickCard(btn){
   }
   if(res) copyTextWithFeedback(quickCardText(res), btn, '复制结果卡', '已复制结果卡');
 }
+function currentQuickSource(){
+  if(state.phase === 'quick-result' && quick.currentResult) return quick.currentResult;
+  const ts = quickTargets();
+  if(!ts.length) return null;
+  const idx = quick.mode === 'manual' ? 0 : Math.max(0, Math.min(quick.tokenIndex, ts.length - 1));
+  const m = ts[idx];
+  return {
+    mode: quick.mode,
+    index: idx,
+    total: ts.length,
+    token: m.text,
+    kind: m.kind,
+    sentence: m.sentence || sentenceAround(quick.raw, m.start, m.end),
+    verdict: quick.verdict || '',
+    note: String(quick.note || '').trim()
+  };
+}
+function quickVerdictToTool(v){
+  if(v === '可信') return '可信';
+  if(v === '有误') return '半真半假';
+  if(v === '证据不足') return '证据不足';
+  return null;
+}
 function openDeepFromQuick(){
   if(quick.raw.trim()) tool.raw = quick.raw;
   if(quick.raw === CAMPUS_NOTICE_RAW && !tool.source.trim()) tool.source = CAMPUS_NOTICE_SOURCE;
-  tool.claims = [];
-  tool.idx = 0;
   tool.report = null;
   tool.historyView = null;
-  goPhase('tool-paste');
+  const src = currentQuickSource();
+  if(!src){
+    tool.claims = [];
+    tool.idx = 0;
+    goPhase('tool-paste');
+    return;
+  }
+  const text = String(src.sentence || src.token || '').trim() || String(src.token || '').trim();
+  const c = newClaim(text);
+  const mapped = quickVerdictToTool(src.verdict);
+  if(mapped){
+    c.verdict = mapped;
+    c.errorType = (mapped === '可信' || mapped === '证据不足') ? '无' : null;
+  }
+  const note = String(src.note || '').trim();
+  if(note) c.evidence.quote = note;
+  c.inheritedQuick = {
+    token: String(src.token || ''),
+    kind: String(src.kind || ''),
+    verdict: String(src.verdict || ''),
+    note: note,
+    sentence: String(src.sentence || '')
+  };
+  tool.claims = [c];
+  tool.idx = 0;
+  goPhase('tool-verify');
 }
 function searchKeywords(text){
   const s = String(text || '').replace(/^据我所知[，,]?/, '').trim();
@@ -1598,6 +1764,7 @@ function renderClaimTools(text){
         <a class="search-link" href="https://www.baidu.com/s?wd=${enc}" target="_blank" rel="noopener noreferrer">百度搜索 ↗</a>
         <a class="search-link" href="https://www.bing.com/search?q=${enc}" target="_blank" rel="noopener noreferrer">Bing 搜索 ↗</a>
       </div>
+      <p class="search-privacy">点击外部搜索会把检索词发送至第三方搜索服务。</p>
     </div>${tips.length ? `<div class="action-tips">${tips.join('')}</div>` : ''}`;
 }
 
@@ -1611,7 +1778,12 @@ function claimEvidence(c){
     url: String(ev.url || '').trim(),
     quote: String(ev.quote || '').trim(),
     date: String(ev.date || '').trim(),
-    stance: String(ev.stance || '').trim()
+    stance: String(ev.stance || '').trim(),
+    url2: String(ev.url2 || '').trim(),
+    quote2: String(ev.quote2 || '').trim(),
+    date2: String(ev.date2 || '').trim(),
+    stance2: String(ev.stance2 || '').trim(),
+    relation: String(ev.relation || '').trim()
   };
 }
 function safeUrl(u){
@@ -1620,14 +1792,230 @@ function safeUrl(u){
 }
 function hasEvidence(c){
   const ev = claimEvidence(c);
-  return !!(ev.url || ev.quote || ev.date || ev.stance);
+  return !!(ev.url || ev.quote || ev.date || ev.stance || ev.url2 || ev.quote2 || ev.date2 || ev.stance2 || ev.relation);
+}
+function normText(s){
+  return String(s || '').toLowerCase().replace(/[\s，,。；;：:、"'“”‘’（）()【】\[\]!?！？.\-—_/\\]/g, '');
+}
+function perfunctoryReason(text, originals){
+  const raw = String(text || '').trim();
+  if(!raw) return '';
+  const compact = raw.replace(/\s+/g, '');
+  if(compact.length <= 1) return '内容过短';
+  if(/^(.)\1{2,}$/u.test(compact)) return '纯重复字符';
+  if(/^([^\s]{1,3})\1{2,}$/u.test(compact)) return '重复片段';
+  if(/^(?:随便|测试|不知道|不清楚|无所谓|凑数|略|无|没有|无依据|待查|待补充|待核实|test|abc|123+|1+|a+|啊+|哈+|嗯+|哦+|。+|？+|\?+|!+|！+)$/i.test(compact)) return '敷衍词';
+  if(compact.length <= 12 && /(?:随便|测试|不知道|不清楚|无所谓|凑数|不想查|懒得查)/.test(compact)) return '敷衍词';
+  const n = normText(raw);
+  if(n && Array.isArray(originals)){
+    for(const o of originals){
+      const on = normText(o);
+      if(!on) continue;
+      if(n === on) return '复制原句';
+      if(n.length >= 6 && on.indexOf(n) >= 0 && n.length / on.length >= 0.6) return '复制原句';
+    }
+  }
+  return '';
+}
+function sourceKey(u){
+  const s = safeUrl(u);
+  if(!s) return '';
+  try{
+    const x = new URL(s);
+    return x.hostname.replace(/^www\./i, '').toLowerCase();
+  }catch(e){
+    return s.toLowerCase().replace(/\/+$/, '');
+  }
+}
+function evidenceRecordInfo(url, quote, stance, originals){
+  const sourceOk = !!safeUrl(url);
+  const quoteReason = quote ? perfunctoryReason(quote, originals) : '';
+  const quoteOk = !!quote && !quoteReason;
+  const stanceOk = EVIDENCE_STANCES.indexOf(stance) >= 0;
+  return { complete: sourceOk && quoteOk && stanceOk, sourceOk: sourceOk, quoteOk: quoteOk, stanceOk: stanceOk, quoteReason: quoteReason };
+}
+function claimEvidenceConflict(c, ev){
+  if(!c || !c.verdict) return '';
+  const v = c.verdict;
+  const stances = [ev.stance, ev.stance2].filter(s => EVIDENCE_STANCES.indexOf(s) >= 0);
+  const hasRefute = stances.indexOf('反驳') >= 0;
+  const hasSupport = stances.indexOf('支持') >= 0;
+  const hasInsufficient = stances.indexOf('证据不足') >= 0;
+  if(v === '可信' && hasRefute) return '你选择“可信”，但证据倾向为“反驳”，请先核对证据再下结论。';
+  if(v === '胡说' && hasSupport) return '你选择“胡说”，但证据倾向为“支持”，请先核对证据再下结论。';
+  if(v === '半真半假' && hasRefute && !hasSupport) return '你选择“半真半假”，但证据倾向为“反驳”，请核对是否真有成立部分。';
+  if(v !== '证据不足' && hasInsufficient) return '证据倾向为“证据不足”，却下了确定结论「' + v + '」，建议改为“证据不足”或补证。';
+  return '';
+}
+function claimEvidenceInfo(c){
+  const ev = claimEvidence(c);
+  const claimText = c && c.text ? String(c.text) : '';
+  const originals = [claimText].filter(Boolean);
+  const stepRows = METHODS.map(m => {
+    const st = stepOf(c, m.id);
+    return { id:m.id, name:m.name, on:!!st.on, note:String(st.note || '').trim() };
+  });
+  const stepOnCount = stepRows.filter(s => s.on).length;
+  const stepNotes = stepRows.filter(s => s.note);
+  const r1 = evidenceRecordInfo(ev.url, ev.quote, ev.stance, originals);
+  const r2 = evidenceRecordInfo(ev.url2, ev.quote2, ev.stance2, originals);
+  const relationReason = ev.relation ? perfunctoryReason(ev.relation, originals) : '';
+  const relationOk = !!ev.relation && !relationReason && normText(ev.relation).length >= 4;
+  const key1 = sourceKey(ev.url);
+  const key2 = sourceKey(ev.url2);
+  const differentSources = !!key1 && !!key2 && key1 !== key2;
+  const completeRecords = (r1.complete ? 1 : 0) + (r2.complete ? 1 : 0);
+  const hasAnyField = ['url','quote','date','stance','url2','quote2','date2','stance2','relation'].some(k => !!ev[k]);
+  let level = 0;
+  if(completeRecords >= 1) level = 2;
+  if(completeRecords >= 2 && differentSources && relationOk) level = 3;
+  if(level === 0 && (stepOnCount > 0 || stepNotes.length > 0 || hasAnyField)) level = 1;
+  const hints = [];
+  const addHint = h => { if(h && hints.indexOf(h) < 0) hints.push(h); };
+  if(ev.url && !safeUrl(ev.url)) addHint('来源链接不是有效的 http/https 地址，未计入完整证据。');
+  if(ev.quote && r1.quoteReason) addHint('引用片段像敷衍填写（' + r1.quoteReason + '），未计入完整证据。');
+  if(ev.url2 && !safeUrl(ev.url2)) addHint('第二条来源链接不是有效的 http/https 地址，未计入交叉核查。');
+  if(ev.quote2 && r2.quoteReason) addHint('第二条引用片段像敷衍填写（' + r2.quoteReason + '），未计入交叉核查。');
+  if(ev.relation && relationReason) addHint('两条来源的关系说明像敷衍填写（' + relationReason + '），未计入交叉核查。');
+  if(ev.url && ev.url2 && safeUrl(ev.url) && safeUrl(ev.url2) && !differentSources) addHint('两条来源指向同一站点，不算两条不同来源。');
+  if(r1.complete && r2.complete && differentSources && !ev.relation) addHint('两条不同来源已记录，还需补一句“两条来源的关系说明”才能达到 E3 交叉核查。');
+  if(r1.complete && r2.complete && differentSources && ev.relation && !relationOk) addHint('两条来源的关系说明过于简略，未能达到 E3 交叉核查。');
+  if(level === 1 && completeRecords === 0) addHint('勾选步骤或只填部分字段不等于取得证据；需同时填写有效来源链接、非敷衍引用片段和证据倾向，才算 E2 单一证据记录。');
+  if(level === 0 && c && c.verdict) addHint('没有记录任何证据：结果固定为“未经核实·仅个人初步判断”。');
+  const noteSeen = {};
+  stepNotes.forEach(sn => {
+    const pr = perfunctoryReason(sn.note, originals);
+    if(pr) addHint('「' + sn.name + '」备注像敷衍填写（' + pr + '），建议写具体核查结果。');
+    const nn = normText(sn.note);
+    if(nn){
+      if(!noteSeen[nn]) noteSeen[nn] = [];
+      noteSeen[nn].push(sn.name);
+    }
+  });
+  Object.keys(noteSeen).forEach(nn => {
+    if(noteSeen[nn].length >= 2) addHint('多个步骤填了同一句话（' + noteSeen[nn].join('、') + '），请分别记录不同核查动作。');
+  });
+  const conflict = claimEvidenceConflict(c, ev);
+  return {
+    level: level, levelLabel: EVIDENCE_LEVELS[level], records: completeRecords,
+    stepOnCount: stepOnCount, stepNotes: stepNotes, hints: hints, conflict: conflict,
+    ev: ev, r1: r1, r2: r2, relationOk: relationOk, differentSources: differentSources
+  };
+}
+function claimStatusInfo(c){
+  const info = claimEvidenceInfo(c);
+  let status = '未经核实';
+  let statusText = '未经核实·仅个人初步判断';
+  if(info.conflict){
+    status = '存在矛盾';
+    statusText = '存在矛盾·请先核对证据';
+  }else if(info.level >= 2){
+    status = '已记录依据';
+    statusText = '已记录依据·结论仍由你判断';
+  }else if(info.level === 1){
+    status = '待补证';
+    statusText = '待补证·仅记录核查动作或部分信息，尚未取得完整证据';
+  }
+  return Object.assign({}, info, { status: status, statusText: statusText });
+}
+function quickEvidenceInfo(res){
+  const r = res || {};
+  const note = String(r.note || '').trim();
+  const originals = [r.sentence || '', r.token || '', quick.raw || ''].filter(Boolean);
+  const reason = note ? perfunctoryReason(note, originals) : '';
+  const validNote = !!note && !reason;
+  const level = validNote ? 1 : 0;
+  const hints = [];
+  if(!note) hints.push('未填写依据，结果固定标记为“未经核实·仅个人初步判断”。');
+  else if(reason) hints.push('依据像敷衍填写（' + reason + '），未计入有效依据，结果固定标记为“未经核实·仅个人初步判断”。');
+  let conflict = '';
+  if(note){
+    const noteRefutes = /(?:证据反驳|与原文矛盾|被反证|不实|是假的|不成立|并非事实)/;
+    const noteSupports = /(?:证据支持|与原文一致|属实|得到证实|确实成立)/;
+    if(r.verdict === '可信' && noteRefutes.test(note)) conflict = '你选择“可信”，但依据里写了反驳/不实内容，请先核对证据。';
+    if(r.verdict === '有误' && noteSupports.test(note)) conflict = '你选择“有误”，但依据里写了支持/属实内容，请先核对证据。';
+    if(r.verdict === '证据不足' && /(?:确定|肯定|一定|绝对|必然)/.test(note)) conflict = '你选择“证据不足”，但依据里下了确定结论，建议改为暂缓判断或补证。';
+  }
+  let status = '未经核实';
+  let statusText = '未经核实·仅个人初步判断';
+  if(conflict){
+    status = '存在矛盾';
+    statusText = '存在矛盾·请先核对证据';
+  }else if(level === 1){
+    status = '待补证';
+    statusText = '待补证·仅记录初步依据，尚未达到单一证据记录';
+  }
+  return { level: level, levelLabel: EVIDENCE_LEVELS[level], reason: reason, hints: hints, conflict: conflict, status: status, statusText: statusText };
+}
+function reportStatusInfo(claims){
+  const arr = Array.isArray(claims) ? claims : [];
+  const infos = arr.map(c => claimStatusInfo(c));
+  let status = '未经核实';
+  let statusText = '未经核实·仅个人初步判断';
+  if(infos.length){
+    if(infos.some(i => i.conflict)){
+      status = '存在矛盾';
+      statusText = '存在矛盾·请先核对证据';
+    }else if(infos.every(i => i.level >= 2)){
+      status = '已记录依据';
+      statusText = '已记录依据·结论仍由你判断';
+    }else if(infos.every(i => i.level === 0)){
+      status = '未经核实';
+      statusText = '未经核实·仅个人初步判断';
+    }else if(infos.some(i => i.level >= 2)){
+      status = '待补证';
+      statusText = '待补证·部分说法已记录依据，其余仍缺完整证据';
+    }else{
+      status = '待补证';
+      statusText = '待补证·仅记录核查动作或部分信息，尚未取得完整证据';
+    }
+  }
+  return { status: status, statusText: statusText, infos: infos };
+}
+function evidenceChangeSummary(c, info){
+  const ev = (info && info.ev) || claimEvidence(c);
+  const originals = [c && c.text ? String(c.text) : ''].filter(Boolean);
+  const r1 = (info && info.r1) || evidenceRecordInfo(ev.url, ev.quote, ev.stance, originals);
+  const r2 = (info && info.r2) || evidenceRecordInfo(ev.url2, ev.quote2, ev.stance2, originals);
+  const parts = [];
+  if(ev.url && r1.sourceOk) parts.push('来源1：' + ev.url);
+  if(ev.quote && r1.quoteOk) parts.push('引用1：“' + ev.quote + '”');
+  if(ev.stance && r1.stanceOk) parts.push('倾向1：' + ev.stance);
+  if(ev.url2 && r2.sourceOk) parts.push('来源2：' + ev.url2);
+  if(ev.quote2 && r2.quoteOk) parts.push('引用2：“' + ev.quote2 + '”');
+  if(ev.stance2 && r2.stanceOk) parts.push('倾向2：' + ev.stance2);
+  if(ev.relation && info && info.relationOk) parts.push('关系：' + ev.relation);
+  const notes = ((info && info.stepNotes) || [])
+    .filter(n => !perfunctoryReason(n.note, originals))
+    .map(n => n.name + '：' + n.note);
+  if(notes.length) parts.push('步骤备注：' + notes.join('；'));
+  if(parts.length) return parts.join('；');
+  return (info && info.level >= 1)
+    ? '暂无可核查的有效证据（现有填写未通过完整性/敷衍检查，见提示）'
+    : '暂无可核查证据（未经核实·仅个人初步判断）';
+}
+function claimVerdictShift(c){
+  const confIdx = (c && c.conf !== null && c.conf !== undefined && CONF[c.conf]) ? c.conf : null;
+  const before = confIdx !== null ? CONF[confIdx] : '未标';
+  const beforeVerdict = confIdx !== null ? TRUTH[confIdx] : '';
+  const after = (c && c.verdict) ? c.verdict : '未裁决';
+  const changed = !!beforeVerdict && after !== '未裁决' && after !== beforeVerdict;
+  return { before: before, beforeVerdict: beforeVerdict, after: after, changed: changed };
 }
 function renderReportEvidence(c){
   const ev = claimEvidence(c);
+  const info = claimStatusInfo(c);
+  const hintsHtml = info.hints.length
+    ? info.hints.map(h => `<div class="rc-ev-hint">提示：${esc(h)}</div>`).join('')
+    : '';
+  const conflictHtml = info.conflict
+    ? `<div class="rc-warn">判断与证据冲突：${esc(info.conflict)}</div>`
+    : '';
   if(!hasEvidence(c)){
     return `<div class="rc-evidence empty">
-      <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>未填写</span></div>
+      <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>${esc(info.levelLabel)} · ${esc(info.statusText)}</span></div>
       <p class="rc-ev-none">未填写证据卡：本条未填写原始来源、引用片段、发布日期或证据倾向。</p>
+      ${hintsHtml}${conflictHtml}
       <div class="rc-ev-note">证据卡只是核查路径记录，不是权威证明。</div>
     </div>`;
   }
@@ -1638,13 +2026,28 @@ function renderReportEvidence(c){
   }else if(ev.url){
     urlHtml = `<span class="rc-ev-url off">${esc(ev.url)}（非 http/https 链接）</span>`;
   }
+  const okUrl2 = safeUrl(ev.url2);
+  let url2Html = '';
+  if(okUrl2){
+    url2Html = `<a class="rc-ev-url" href="${esc(okUrl2)}" target="_blank" rel="noopener noreferrer">${esc(okUrl2)}</a>`;
+  }else if(ev.url2){
+    url2Html = `<span class="rc-ev-url off">${esc(ev.url2)}（非 http/https 链接）</span>`;
+  }
+  const secondRows = (ev.url2 || ev.quote2 || ev.date2 || ev.stance2)
+    ? `<div class="rc-ev-row"><span class="k">第二条来源</span><span class="v">${url2Html || '未填写'}</span></div>
+       <div class="rc-ev-row"><span class="k">第二条引用</span><span class="v">${ev.quote2 ? '“' + esc(ev.quote2) + '”' : '未填'}</span></div>
+       <div class="rc-ev-row"><span class="k">第二条倾向</span><span class="v">${esc(ev.stance2 || '未标注')}${ev.date2 ? ' · ' + esc(ev.date2) : ''}</span></div>`
+    : '';
+  const relationRow = ev.relation ? `<div class="rc-ev-row"><span class="k">两条关系</span><span class="v">${esc(ev.relation)}</span></div>` : '';
   return `<div class="rc-evidence">
-    <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>${esc(ev.stance || '未标态度')}</span></div>
+    <div class="rc-ev-head"><span>证据卡 · 与说法对应</span><span>${esc(info.levelLabel)} · ${esc(info.statusText)}</span></div>
     <div class="rc-ev-row"><span class="k">对应说法</span><span class="v"><b>${esc(c.text || '')}</b></span></div>
     <div class="rc-ev-row"><span class="k">证据倾向</span><span class="v">${esc(ev.stance || '未标注')}</span></div>
     <div class="rc-ev-row"><span class="k">发布日期</span><span class="v">${esc(ev.date || '未填')}</span></div>
     <div class="rc-ev-row"><span class="k">引用片段</span><span class="v">${ev.quote ? '“' + esc(ev.quote) + '”' : '未填'}</span></div>
     <div class="rc-ev-row"><span class="k">原始来源</span><span class="v">${urlHtml}</span></div>
+    ${secondRows}${relationRow}
+    ${hintsHtml}${conflictHtml}
     <div class="rc-ev-note">证据卡只是核查路径记录，不是权威证明。</div>
   </div>`;
 }
@@ -1657,7 +2060,7 @@ function snapshotClaim(c){
   const ev = claimEvidence(c);
   return {
     text: c.text, conf: c.conf, verdict: c.verdict, errorType: c.errorType, steps,
-    evidence: { url: ev.url, quote: ev.quote, date: ev.date, stance: ev.stance }
+    evidence: { url: ev.url, quote: ev.quote, date: ev.date, stance: ev.stance, url2: ev.url2, quote2: ev.quote2, date2: ev.date2, stance2: ev.stance2, relation: ev.relation }
   };
 }
 function makeReportModel(){
@@ -1675,6 +2078,9 @@ function buildReportMarkdown(model){
   let doneSteps = 0;
   claims.forEach(c => { doneSteps += METHODS.filter(x => stepOf(c, x.id).on).length; });
   const judged = claims.filter(c => c.verdict).length;
+  const repStatus = reportStatusInfo(claims);
+  const levelCounts = [0, 0, 0, 0];
+  repStatus.infos.forEach(info => { levelCounts[info.level] += 1; });
   const lines = [];
   lines.push('# 自带口供 · 鉴定报告');
   lines.push('');
@@ -1684,20 +2090,31 @@ function buildReportMarkdown(model){
   lines.push('- 说法：' + claims.length + ' 条');
   lines.push('- 已查证步骤：' + doneSteps + ' / ' + totalSteps);
   lines.push('- 已裁决：' + judged + ' / ' + claims.length);
+  lines.push('- 核查状态：' + repStatus.statusText);
+  lines.push('- 证据完整度：E0×' + levelCounts[0] + ' · E1×' + levelCounts[1] + ' · E2×' + levelCounts[2] + ' · E3×' + levelCounts[3]);
   lines.push('');
   lines.push('> 本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。');
+  lines.push('> 红章只表达核查状态：未经核实 / 待补证 / 存在矛盾 / 已记录依据。');
   lines.push('');
   claims.forEach((c, i) => {
     const done = METHODS.filter(x => stepOf(c, x.id).on).length;
+    const info = claimStatusInfo(c);
+    const shift = claimVerdictShift(c);
     const confLabel = (c.conf !== null && c.conf !== undefined && CONF[c.conf]) ? CONF[c.conf] : '未标';
     lines.push('## 说法 ' + pad2(i + 1));
     lines.push('');
     lines.push('**说法：** ' + (c.text || ''));
     lines.push('');
-    lines.push('- 置信度：' + confLabel);
+    lines.push('- 核查前置信度：' + confLabel);
     lines.push('- 查证完成度：' + done + '/5');
-    lines.push('- 裁决：' + (c.verdict || '未裁决'));
+    lines.push('- 核查后裁决：' + (c.verdict || '未裁决'));
     lines.push('- 错因：' + (c.errorType || '无'));
+    lines.push('- 证据完整度：' + info.levelLabel);
+    lines.push('- 核查状态：' + info.statusText);
+    lines.push('- 对照：核查前置信度「' + shift.before + '」→ 核查后裁决「' + shift.after + '」' + (shift.changed ? '（已改变）' : (shift.after === '未裁决' ? '' : '（未改变）')));
+    lines.push('- ' + (shift.changed ? '导致变化的证据：' : '对应依据：') + evidenceChangeSummary(c, info).replace(/\s+/g, ' '));
+    info.hints.forEach(h => lines.push('- 提示：' + h));
+    if(info.conflict) lines.push('- 判断与证据冲突：' + info.conflict);
     lines.push('');
     METHODS.forEach(x => {
       const st = stepOf(c, x.id);
@@ -1709,7 +2126,7 @@ function buildReportMarkdown(model){
     lines.push('');
     lines.push('### 证据卡');
     if(!hasEvidence(c)){
-      lines.push('- 未填写证据卡');
+      lines.push('- 未填写证据卡（未经核实·仅个人初步判断）');
     }else{
       lines.push('- 证据倾向：' + (ev.stance || '未标注'));
       lines.push('- 发布日期：' + (ev.date || '未填'));
@@ -1717,6 +2134,14 @@ function buildReportMarkdown(model){
       const okUrl = safeUrl(ev.url);
       if(okUrl) lines.push('- 原始来源：<' + okUrl + '>');
       else lines.push('- 原始来源：' + (ev.url || '未填'));
+      if(ev.url2 || ev.quote2 || ev.date2 || ev.stance2){
+        lines.push('- 第二条倾向：' + (ev.stance2 || '未标注') + (ev.date2 ? ' · ' + ev.date2 : ''));
+        lines.push('- 第二条引用：' + (ev.quote2 ? '“' + ev.quote2.replace(/\s+/g, ' ') + '”' : '未填'));
+        const okUrl2 = safeUrl(ev.url2);
+        if(okUrl2) lines.push('- 第二条来源：<' + okUrl2 + '>');
+        else lines.push('- 第二条来源：' + (ev.url2 || '未填'));
+      }
+      if(ev.relation) lines.push('- 两条来源关系：' + ev.relation.replace(/\s+/g, ' '));
     }
     lines.push('- 说明：证据卡只是核查路径记录，不是权威证明。');
     if(done === 0 && c.verdict === '可信'){
@@ -1726,7 +2151,7 @@ function buildReportMarkdown(model){
     lines.push('');
   });
   lines.push('---');
-  lines.push('正式版案例全部来自真实记录，不编造。');
+  lines.push('12条核查训练案例，包含8条真实记录、3条受控测试、1条常见误解。');
   return lines.join('\n');
 }
 function loadHistory(){
@@ -1850,25 +2275,16 @@ function makeReportNo(){
   return 'AI-' + todayStr().replace(/\./g,'') + '-' + r;
 }
 
-/* ---------- 抽题：每局强制 1 可信 + 1 半真 + 1 胡说 ---------- */
+/* ---------- 抽题：每局从 12 条里随机抽 3 条，题型配比不固定 ---------- */
 function buildOrder(){
-  if(state.round === 1){
-    const fixed = shuffle(CASES.filter(c => c.firstRound));
-    fixed.forEach(c => state.usedIds.add(c.id));
-    return fixed;
+  let pool = CASES.filter(c => !state.usedIds.has(c.id));
+  if(pool.length < 3){
+    state.usedIds = new Set();
+    pool = CASES.slice();
   }
-  const picks = ['credible','mixed','false'].map(pickByGroup);
-  return shuffle(picks);
-}
-function pickByGroup(group){
-  let pool = CASES.filter(c => c.group === group && !state.usedIds.has(c.id));
-  if(!pool.length){
-    state.usedIds = new Set(state.order.map(c => c.id));
-    pool = CASES.filter(c => c.group === group && !state.usedIds.has(c.id));
-  }
-  const c = pool[Math.floor(Math.random()*pool.length)];
-  state.usedIds.add(c.id);
-  return c;
+  const picks = shuffle(pool).slice(0, 3);
+  picks.forEach(c => state.usedIds.add(c.id));
+  return picks;
 }
 
 /* ---------- 计时：90 秒一局，揭晓复盘时暂停 ---------- */
@@ -1978,14 +2394,15 @@ function dailyCaseFor(dateStr){
   return CASES[dailyCaseIndex(dateStr)];
 }
 function loadDaily(){
-  const empty = { streak: 0, lastDate: '', today: null };
+  const empty = { streak: 0, lastDate: '', today: null, attempt: null };
   try{
     const raw = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
     if(!raw || typeof raw !== 'object') return empty;
     return {
       streak: Math.max(0, Number(raw.streak) || 0),
       lastDate: typeof raw.lastDate === 'string' ? raw.lastDate : '',
-      today: (raw.today && typeof raw.today === 'object') ? raw.today : null
+      today: (raw.today && typeof raw.today === 'object') ? raw.today : null,
+      attempt: (raw.attempt && typeof raw.attempt === 'object') ? raw.attempt : null
     };
   }catch(e){ return empty; }
 }
@@ -2004,6 +2421,7 @@ function clearDailyTimer(){
 }
 function updateDailyTimer(){
   if(state.phase !== 'daily'){ clearDailyTimer(); return; }
+  if(dailyRecordForToday()){ clearDailyTimer(); return; }
   const left = Math.max(0, Math.ceil((dailyRun.endAt - Date.now()) / 1000));
   const el = document.getElementById('dailyTimer');
   if(el) el.textContent = left + ' 秒';
@@ -2011,10 +2429,8 @@ function updateDailyTimer(){
   if(bar) bar.style.width = Math.max(0, Math.min(100, (left / DAILY_SECONDS) * 100)) + '%';
   if(left <= 0){
     clearDailyTimer();
-    if(!dailyRecordForToday()){
-      submitDaily(null);
-      goPhase('daily');
-    }
+    submitDaily(null);
+    goPhase('daily');
   }
 }
 function startDailyTimer(){
@@ -2029,7 +2445,29 @@ function submitDaily(choice){
   const c = dailyCaseFor(date);
   const saved = loadDaily();
   if(saved.today && saved.today.date === date && saved.today.caseId === c.id) return false;
-  const correct = choice !== null && choice === c.verdict;
+  const timedOut = choice === null || choice === undefined || choice === '';
+  if(timedOut){
+    saveDaily({
+      streak: Number(saved.streak) || 0,
+      lastDate: saved.lastDate || '',
+      today: {
+        date: date,
+        caseId: c.id,
+        choice: '超时',
+        correct: false,
+        best: false,
+        timedOut: true,
+        completed: false,
+        completedAt: Date.now()
+      },
+      attempt: null
+    });
+    dailyRun.choice = null;
+    dailyRun.endAt = 0;
+    return true;
+  }
+  if(DAILY_DECISIONS.indexOf(choice) < 0) return false;
+  const correct = choice === DAILY_BEST;
   let streak = 1;
   if(saved.lastDate === prevLocalDateStr(date)) streak = (Number(saved.streak) || 0) + 1;
   else if(saved.lastDate === date) streak = Math.max(1, Number(saved.streak) || 0);
@@ -2039,11 +2477,14 @@ function submitDaily(choice){
     today: {
       date: date,
       caseId: c.id,
-      choice: choice === null ? '超时' : choice,
+      choice: choice,
       correct: correct,
-      timedOut: choice === null,
+      best: correct,
+      timedOut: false,
+      completed: true,
       completedAt: Date.now()
-    }
+    },
+    attempt: null
   });
   dailyRun.choice = null;
   dailyRun.endAt = 0;
@@ -2052,22 +2493,37 @@ function submitDaily(choice){
 function openDaily(){
   clearDailyTimer();
   dailyRun.choice = null;
+  const date = localDateStr();
+  const c = dailyCaseFor(date);
   if(dailyRecordForToday()){
     dailyRun.endAt = 0;
     goPhase('daily');
     return;
   }
-  dailyRun.endAt = Date.now() + DAILY_SECONDS * 1000;
+  const saved = loadDaily();
+  let attempt = saved.attempt;
+  if(!(attempt && attempt.date === date && attempt.caseId === c.id && Number(attempt.deadline) > 0)){
+    attempt = { date: date, caseId: c.id, deadline: Date.now() + DAILY_SECONDS * 1000, startedAt: Date.now() };
+    saved.attempt = attempt;
+    saveDaily(saved);
+  }
+  dailyRun.endAt = Number(attempt.deadline);
+  if(dailyRun.endAt <= Date.now()){
+    submitDaily(null);
+    goPhase('daily');
+    return;
+  }
   goPhase('daily');
   startDailyTimer();
 }
 function buildDailyShareText(c, rec, streak){
-  const resultWord = rec.timedOut ? '超时未判' : (rec.correct ? '判断正确' : '判断未中');
+  const resultWord = rec.timedOut ? '超时未完成（不计连续打卡）' : (rec.correct ? '核查决策正确' : '核查决策未中');
   return [
     '【AI口供鉴定科 · 每日一测】',
     '日期：' + rec.date + ' · 连续打卡 ' + streak + ' 天',
-    '今日结果：' + resultWord + '（我的判断：' + rec.choice + '）',
-    '参考裁决：' + c.verdict + '｜错因：' + c.errorType,
+    '今日结果：' + resultWord + '（我的核查决策：' + rec.choice + '）',
+    '最佳核查动作：' + DAILY_BEST,
+    '案例参考裁决：' + c.verdict + (c.errorType ? '｜错因：' + c.errorType : ''),
     '提醒：' + (c.chain.basis || '请核对原始来源'),
     '它不替你判断真假，它培养你的审查思维。',
     '#AI口供鉴定科 #核查训练 #每日一测'
@@ -2088,72 +2544,85 @@ function renderDaily(){
   const rec = (saved.today && saved.today.date === date && saved.today.caseId === c.id) ? saved.today : null;
   const streak = Number(saved.streak) || 0;
   if(rec){
-    const resultWord = rec.timedOut ? '超时未判' : (rec.correct ? '判断正确' : '判断错误');
+    const timedOut = !!rec.timedOut;
+    const resultWord = timedOut ? '超时未完成' : (rec.correct ? '核查决策正确' : '核查决策未中');
+    const headWord = timedOut ? '今日超时未完成' : '今日已答';
+    const headSub = timedOut
+      ? esc(date) + ' · 连续打卡 ' + streak + ' 天 · 超时不计有效完成、不累计连续打卡。'
+      : esc(date) + ' · 连续打卡 ' + streak + ' 天 · 同一天不能重答，明日再来。';
+    const choiceLine = timedOut ? '超时未提交' : rec.choice;
+    const feedback = timedOut
+      ? '30 秒内没有提交核查决策，本次不计有效完成，也没有累计连续打卡。明天再来。'
+      : (rec.correct
+        ? '你选了“证据不足，暂缓判断”。面对还没查证的说法，这正是最稳妥的核查动作；案例参考裁决是核查后的结论，不是凭直觉猜的。'
+        : '你直接下了结论。面对还没查证的说法，更稳妥的核查动作是“证据不足，暂缓判断”，先去补证；案例参考裁决是核查后的结论，不是凭直觉猜的。');
     return `
     <section class="screen">
       <div class="tool-head">
         <button class="back-btn" data-act="home">← 返回首页</button>
         <span class="step-dots"><b>每日一测</b></span>
       </div>
-      <h2 class="tool-title">今日已答</h2>
-      <p class="tool-sub">${esc(date)} · 连续打卡 ${streak} 天 · 同一天不能重答，明日再来。</p>
+      <h2 class="tool-title">${headWord}</h2>
+      <p class="tool-sub">${headSub}</p>
       ${dailyDossierHtml(c, date)}
       <div class="paper daily-result-paper">
-        <div class="daily-result-head"><span>DAILY CHECK · ${esc(date)}</span><span>${rec.correct ? '正确' : '未中'}</span></div>
+        <div class="daily-result-head"><span>DAILY CHECK · ${esc(date)}</span><span>${timedOut ? '未完成' : (rec.correct ? '最佳动作' : '未中')}</span></div>
         <div class="daily-verdict-line"><b>${resultWord}</b><span>连续打卡 ${streak} 天</span></div>
         <div class="daily-result-rows">
-          <div><span>我的判断</span><p>${esc(rec.choice)}</p></div>
-          <div><span>正确裁决</span><p>${esc(c.verdict)}</p></div>
-          <div><span>错因</span><p>${esc(c.errorType)}</p></div>
+          <div><span>我的决策</span><p>${esc(choiceLine)}</p></div>
+          <div><span>最佳动作</span><p>${esc(DAILY_BEST)}</p></div>
+          <div><span>案例参考裁决</span><p>${esc(c.verdict)}${c.errorType ? ' · ' + esc(c.errorType) : ''}</p></div>
           <div><span>正确事实</span><p>${esc(c.chain.correctFact)}</p></div>
           <div><span>核验依据</span><p>${esc(c.chain.basis)}</p></div>
-          <div><span>语境</span><p>${esc(c.context)} · ${esc(c.reminder)}</p></div>
+          <div><span>语境</span><p>${esc(c.context)}${c.reminder ? ' · ' + esc(c.reminder) : ''}</p></div>
         </div>
       </div>
+      <p class="hint">${esc(feedback)}</p>
       <div class="report-copy">
         <button class="btn btn-primary btn-copy" data-act="daily-share">复制分享卡</button>
       </div>
       <button class="btn btn-ghost" data-act="home" style="margin-top:10px">返回首页</button>
-      <p class="boundary">本工具不自动判定真假，每日一测只做核查训练；连续打卡按本地日期记录。今日已答，刷新不会重答。</p>
-      <div class="foot-note">分享卡为纯文本，可粘贴到聊天或文档<br>它不替你判断真假，它培养你的审查思维。</div>
+      <p class="boundary">每日一测考的是核查决策，不是猜案例真假：还没查证时先暂缓判断，再用五步去补证。本工具不自动判定真假。</p>
+      <div class="foot-note">连续打卡按本地日期记录 · 超时不计有效完成 · 仅保存在本机 localStorage</div>
     </section>`;
   }
   const msLeft = dailyRun.endAt ? Math.max(0, dailyRun.endAt - Date.now()) : DAILY_SECONDS * 1000;
   const left = Math.max(1, Math.ceil(msLeft / 1000));
-  const verdicts = TRUTH.map(v => `<button class="verdict ${dailyRun.choice===v?'sel':''}" data-act="daily-choice" data-v="${v}">${v}</button>`).join('');
+  const options = DAILY_DECISIONS.map(v => `<button class="verdict ${dailyRun.choice===v?'sel':''}" data-act="daily-choice" data-v="${esc(v)}">${esc(v)}</button>`).join('');
   return `
   <section class="screen">
     <div class="tool-head">
       <button class="back-btn" data-act="home">← 返回首页</button>
       <span class="step-dots"><b>每日一测</b></span>
     </div>
-    <h2 class="tool-title">30 秒判断这一条</h2>
-    <p class="tool-sub">按本地日期每天抽 1 条案例；同一天只答一次，提交后累计连续打卡天数。</p>
+    <h2 class="tool-title">面对这条说法，你现在最应该做什么？</h2>
+    <p class="tool-sub">按本地日期每天抽 1 条案例；先选核查动作，提交后看案例参考裁决。退出重进不会重置倒计时。</p>
     ${dailyDossierHtml(c, date)}
     <div class="daily-timer-row"><span>30 秒倒计时</span><span>剩余 <b id="dailyTimer">${left} 秒</b></span></div>
     <div class="daily-bar-wrap"><div class="daily-bar-fill" id="dailyBar" style="width:${Math.max(0, Math.min(100, (left / DAILY_SECONDS) * 100))}%"></div></div>
-    <div class="phase-title">我的判断</div>
-    <div class="verdicts">${verdicts}</div>
-    <button class="btn btn-primary" data-act="daily-submit" style="margin-top:12px" ${dailyRun.choice?'':'disabled'}>提交今日判断</button>
-    ${dailyRun.choice ? '' : '<p class="hint">先选一个判断，才能提交；30 秒到点未提交按“超时”记录。</p>'}
-    <p class="boundary">本工具不自动判定真假。每日一测只是核查训练：先凭证据判断，再看揭晓；同一天不重答。</p>
-    <div class="foot-note">按本地日期记录连续打卡 · 仅保存在本机 localStorage</div>
+    <div class="phase-title">我的核查决策</div>
+    <div class="daily-options">${options}</div>
+    <button class="btn btn-primary" data-act="daily-submit" style="margin-top:12px" ${dailyRun.choice?'':'disabled'}>提交今日决策</button>
+    ${dailyRun.choice ? '' : '<p class="hint">先选一个核查动作，才能提交；30 秒到点未提交按“超时未完成”记录，不计入连续打卡。</p>'}
+    <p class="boundary">本工具不自动判定真假。每日一测考的是核查决策：没查证前先暂缓判断，再按五步去补证。</p>
+    <div class="foot-note">退出重进不重置倒计时 · 按本地日期记录连续打卡 · 仅保存在本机 localStorage</div>
   </section>`;
 }
 
 /* ---------- 首页：直接实测界面（30秒快检为主，闯关/历史为次级入口） ---------- */
 function renderHome(){
   const historyCount = loadHistory().length;
-  const tokens = riskTokens(quick.raw);
-  const canQuick = !!quick.raw.trim() && tokens.length > 0;
-  const dailyDone = !!dailyRecordForToday();
+  const canQuick = !!quick.raw.trim();
+  const dailyRec = dailyRecordForToday();
+  const dailyDone = !!dailyRec;
   const dailyStreak = Number(loadDaily().streak) || 0;
+  const dailyState = dailyDone ? (dailyRec.timedOut ? '今日超时未完成（不计打卡）' : '今日已答') : '按本地日期抽题';
   return `
   <section class="screen home">
     <div class="topline">CASE FILE · AI口供鉴定科</div>
-    <h1 class="home-title home-title-sm">AI说什么，先贴上来。</h1>
-    <p class="home-subtitle">规则引擎当书记员 · 核查训练工具</p>
-    <p class="home-lead">自动圈出日期、百分比、带单位的数字和绝对化说法，30 秒先查最可疑的一处。</p>
+    <h1 class="home-title home-title-sm">AI说得像真的，证据呢？</h1>
+    <p class="home-subtitle">粘贴一段AI回答，找出值得核实的说法。它不替你判断真假，而是教你如何查证。</p>
+    <p class="home-lead">自动标出日期、百分比、数字、绝对化说法，以及条件、因果、权威引用等值得核实的表达；标出的是线索，不是已判定的错误。</p>
 
     <label class="field-label" for="homePaste">AI 回答原文</label>
     <textarea id="homePaste" class="paper-input home-paste" spellcheck="false" placeholder="把 AI 的回答整段粘贴到这里">${esc(quick.raw)}</textarea>
@@ -2161,30 +2630,30 @@ function renderHome(){
     <p class="home-quick-hint" id="homeQuickHint">${homeQuickHint()}</p>
 
     <button class="btn btn-primary home-cta" data-act="quick-start" ${canQuick?'':'disabled'}>30秒快速鉴定</button>
-    <button class="home-manual-btn" data-act="manual-open" ${quick.raw.trim()?'':'disabled'}>手动选择任意说法 →</button>
     <button class="campus-entry" data-act="demo-load">
       <span class="campus-tag">演示</span>
       <span class="campus-body"><b>校园通知核查 · 一键载入示例</b><small>公益示例：带错误日期的 AI 虚构通知，可直接开始快检</small></span>
       <span class="arrow">→</span>
     </button>
+    <button class="home-manual-btn" data-act="manual-open" ${quick.raw.trim()?'':'disabled'}>手动选择任意说法 →</button>
     <button class="home-deep-link" data-act="tool-open">想逐条查证？用五步深度查证 →</button>
     <button class="campus-entry daily-entry" data-act="daily-open">
       <span class="campus-tag">每日</span>
-      <span class="campus-body"><b>每日一测 · 30秒判断 1 条案例</b><small>${dailyDone ? '今日已答' : '按本地日期抽题'} · 连续打卡 ${dailyStreak} 天</small></span>
+      <span class="campus-body"><b>每日一测 · 30秒核查决策</b><small>${dailyState} · 连续打卡 ${dailyStreak} 天</small></span>
       <span class="arrow">→</span>
     </button>
 
     <div class="home-secondary">
       <button class="quiz-entry" data-act="quiz-open">
-        <span>闯关训练：${CASES.length}条真实案例练手</span><span class="arrow">→</span>
+        <span>闯关训练：${CASES.length}条核查训练案例练手</span><span class="arrow">→</span>
       </button>
       <button class="history-entry" data-act="history-open">
         <span>历史鉴定档案</span><span class="h-meta">${historyCount ? historyCount + ' 份' : '暂无记录'} <span class="arrow">→</span></span>
       </button>
     </div>
-    <div class="case-note">正式版案例全部来自真实记录，不编造。</div>
+    <div class="case-note">12条核查训练案例，包含8条真实记录、3条受控测试、1条常见误解。</div>
     <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
-    <div class="home-foot">离线运行 · 不联网 · 不上传你粘贴的文本</div>
+    <div class="home-privacy">原文分析在本地完成，不自动上传。主动点击外部搜索时，检索词将发送至第三方搜索服务。核查记录默认保存在当前浏览器，可自行删除。</div>
   </section>`;
 }
 
@@ -2246,7 +2715,7 @@ function renderQuickCheck(){
       <span class="step-dots"><b>30秒快速鉴定</b></span>
     </div>
     <h2 class="tool-title">先查这一处</h2>
-    <p class="tool-sub">${isManual ? '你手动选中了一句；只查这一句，不展开五步。' : '点圈出的任意一处可切换；只查这一处，不展开五步。'}</p>
+    <p class="tool-sub">${isManual ? '你手动选中了一句；只查这一句，不展开五步。' : '点圈出的任意一处可切换；标出的是值得核实的表达，不是已判定的错误。只查这一处，不展开五步。'}</p>
 
     <div class="quick-paper-head"><span>${isManual ? '原回答 · 手动选择' : '原回答 · 可疑点 ' + pad2(idx+1) + ' / ' + pad2(targets.length)}</span><span>${isManual ? '任意说法' : esc(m.kind)}</span></div>
     <div class="risk-preview quick-paper">${previewHtml}</div>
@@ -2260,6 +2729,7 @@ function renderQuickCheck(){
         <a class="search-link" data-quick-engine="baidu" href="https://www.baidu.com/s?wd=${enc}" target="_blank" rel="noopener noreferrer">百度 · 搜索关键词 ↗</a>
         <a class="search-link" data-quick-engine="bing" href="https://www.bing.com/search?q=${enc}" target="_blank" rel="noopener noreferrer">Bing · 搜索关键词 ↗</a>
       </div>
+      <p class="search-privacy">点击外部搜索会把检索词发送至第三方搜索服务。</p>
     </div>
 
     <div class="phase-title">我的判断</div>
@@ -2273,17 +2743,24 @@ function renderQuickCheck(){
     <button class="btn btn-primary" style="margin-top:14px" data-act="quick-make" ${quick.verdict?'':'disabled'}>生成结果卡</button>
     ${quick.verdict ? '' : '<p class="hint">先选一个判断，才能生成结果卡。</p>'}
     <p class="boundary">本工具不自动判定真假，只帮你把最可疑的一处查清楚；未查证的部分仍需深度查证。</p>
-    <button class="home-deep-link" data-act="quick-deep">用五步深度查证（带原文）→</button>
+    <button class="home-deep-link" data-act="quick-deep">用五步深度查证（继承当前说法/判断/依据）→</button>
   </section>`;
 }
 
 function renderQuickResult(){
   const res = quick.currentResult;
   if(!res) return renderQuickCheck();
+  const info = quickEvidenceInfo(res);
   const allDone = quickAllDone();
   const posLabel = res.mode === 'manual' ? '所选说法' : '可疑点 ' + pad2(res.index+1) + ' / ' + pad2(res.total);
   const kindLabel = res.mode === 'manual' ? '手动选择' : res.kind;
   const nextLabel = allDone ? '用五步深度查证' : '再查一处';
+  const hintsHtml = info.hints.length
+    ? info.hints.map(h => `<div class="rc-warn">提示：${esc(h)}</div>`).join('')
+    : '';
+  const conflictHtml = info.conflict
+    ? `<div class="rc-warn">判断与证据冲突：${esc(info.conflict)}</div>`
+    : '';
   return `
   <section class="screen">
     <div class="tool-head">
@@ -2295,18 +2772,20 @@ function renderQuickResult(){
       <div class="doc-head"><span class="mono">QUICK CHECK CARD</span><span class="tag">30秒快检</span></div>
       <h2>AI口供 · 快检结果卡</h2>
       <div class="report-meta">${esc(res.date)} · ${posLabel}</div>
-      <div class="report-stamp"><span class="stamp">已快检</span></div>
+      <div class="report-stamp"><span class="stamp">${esc(info.status)}</span></div>
     </div>
 
     <div class="paper quick-result-card">
-      ${res.note ? '' : '<div class="quick-watermark" aria-hidden="true">未经核实</div>'}
+      ${info.level === 0 ? '<div class="quick-watermark" aria-hidden="true">未经核实</div>' : ''}
       <div class="rc-head"><span>${posLabel}</span><span>${esc(kindLabel)}</span></div>
+      <div class="rc-status">证据完整度：${esc(info.levelLabel)} · ${esc(info.statusText)}</div>
       <p class="quick-token-text">${esc(res.token)}</p>
       <div class="quick-result-rows">
         <div><span>所在原句</span><p>${esc(res.sentence)}</p></div>
         <div><span>我的判断</span><p><b>${esc(res.verdict)}</b></p></div>
         <div><span>依据</span><p>${esc(res.note || '未填写依据')}</p></div>
       </div>
+      ${hintsHtml}${conflictHtml}
       <div class="rc-warn">仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。</div>
     </div>
 
@@ -2319,7 +2798,7 @@ function renderQuickResult(){
       <button class="btn btn-ghost" data-act="home">返回修改</button>
       <button class="btn btn-primary" data-act="quick-next">${nextLabel}</button>
     </div>
-    <button class="home-deep-link" data-act="quick-deep">用五步深度查证（带原文）→</button>
+    <button class="home-deep-link" data-act="quick-deep">用五步深度查证（继承当前说法/判断/依据）→</button>
     <div class="foot-note">结果卡为纯文本，可粘贴到聊天或文档<br>未走五步深度查证，结论仅供参考。</div>
   </section>`;
 }
@@ -2354,7 +2833,7 @@ function renderToolPaste(){
   <section class="screen">
     ${toolHead('01','粘贴口供')}
     <h2 class="tool-title">把它的原话贴进来</h2>
-    <p class="tool-sub">只在本机处理：不联网、不上传、不调用 AI。</p>
+    <p class="tool-sub">原文分析在本地完成，不自动上传、不调用 AI；主动点外部搜索时，检索词会发送至第三方搜索服务。</p>
 
     <label class="field-label" for="pasteBox">AI 回答原文</label>
     <textarea id="pasteBox" class="paper-input" spellcheck="false" placeholder="把 AI 的回答整段粘贴到这里">${esc(tool.raw)}</textarea>
@@ -2432,6 +2911,28 @@ function renderToolPick(){
   </section>`;
 }
 
+function verifyStatusHtml(c){
+  const info = claimStatusInfo(c);
+  const hintsHtml = info.hints.length
+    ? info.hints.map(h => `<div class="ev-hint">提示：${esc(h)}</div>`).join('')
+    : '';
+  const conflictHtml = info.conflict
+    ? `<div class="ev-hint"><b>判断与证据冲突：</b>${esc(info.conflict)}</div>`
+    : '';
+  return `<div class="ev-head">
+      <span class="ev-label">当前证据状态</span>
+      <span class="ev-status ${info.level >= 2 ? '' : 'warn'}">${esc(info.levelLabel)}</span>
+    </div>
+    <p class="ev-status-text">${esc(info.statusText)}</p>
+    ${hintsHtml}${conflictHtml}`;
+}
+function refreshVerifyStatus(){
+  const box = document.getElementById('evStatusBox');
+  if(!box) return;
+  const c = tool.claims[tool.idx];
+  if(!c) return;
+  box.innerHTML = verifyStatusHtml(c);
+}
 function renderToolVerify(){
   const total = tool.claims.length;
   const i = Math.min(tool.idx, total-1);
@@ -2473,6 +2974,10 @@ function renderToolVerify(){
       ? '裁决为「' + c.verdict + '」，必须选一个错因。'
       : (noVerdict ? '先选裁决，再选错因。' : ''));
   const ev = claimEvidence(c);
+  const iq = c.inheritedQuick;
+  const inheritedTip = iq
+    ? `<div class="blind-tip"><b>已继承快检</b> 当前说法、判断${iq.note ? '与依据' : ''}来自 30 秒快检${iq.token && iq.token !== c.text ? '（可疑点：' + esc(iq.token) + '）' : ''}；请继续补齐五步查证与证据卡。</div>`
+    : '';
 
   const nextLabel = i+1 >= total ? '生成鉴定报告' : '下一条说法';
   const ready = c.conf !== null && c.verdict !== null && c.errorType !== null
@@ -2489,6 +2994,7 @@ function renderToolVerify(){
       <div class="paper claim-paper">
         <p class="rc-text">${esc(c.text)}</p>
       </div>
+      ${inheritedTip}
       ${renderClaimTools(c.text)}
       <div class="phase-title">第一步 · 凭直觉标置信度</div>
       <div class="conf">${confHtml}</div>
@@ -2511,6 +3017,7 @@ function renderToolVerify(){
     <div class="paper claim-paper">
       <p class="rc-text">${esc(c.text)}</p>
     </div>
+    ${inheritedTip}
     ${renderClaimTools(c.text)}
 
     <div class="phase-title">第一步 · 凭直觉标置信度 <span class="lock-badge">已锁定</span></div>
@@ -2519,10 +3026,11 @@ function renderToolVerify(){
     <div class="phase-title">第二步 · 五步查证</div>
     ${blind ? `<div class="blind-tip"><b>盲区提醒</b> 你最常漏查「${blind.names.join(' / ')}」，这次优先把它勾上。</div>` : ''}
     <div class="steps">${stepsHtml}</div>
-    <div class="step-sum">已查证 ${done}/5 · 没勾的步骤一律记为“未查证”</div>
+    <div class="step-sum">已查证 ${done}/5 · 没勾的步骤一律记为“未查证”；勾选步骤不等于取得证据</div>
 
     <div class="phase-title">证据卡 · 记录原始证据</div>
     <div class="ev-card">
+      <div id="evStatusBox">${verifyStatusHtml(c)}</div>
       <label class="ev-field">
         <span class="ev-label">原始来源链接</span>
         <input class="ev-input" type="url" inputmode="url" data-ev="url" value="${esc(ev.url)}" placeholder="https://...">
@@ -2541,7 +3049,30 @@ function renderToolVerify(){
           ${EVIDENCE_STANCES.map(v => `<button class="chip ${ev.stance===v?'sel':''}" data-act="t-stance" data-v="${v}">${v}</button>`).join('')}
         </div>
       </div>
-      <p class="ev-note">证据卡只是核查路径记录，不是权威证明；请以原始来源为准。</p>
+      <div class="ev-sub">第二条来源 · 交叉核查（可空）</div>
+      <label class="ev-field">
+        <span class="ev-label">第二条来源链接</span>
+        <input class="ev-input" type="url" inputmode="url" data-ev="url2" value="${esc(ev.url2)}" placeholder="https://...">
+      </label>
+      <label class="ev-field">
+        <span class="ev-label">第二条引用片段</span>
+        <textarea class="ev-input ev-quote" data-ev="quote2" rows="2" placeholder="粘贴关键原句">${esc(ev.quote2)}</textarea>
+      </label>
+      <label class="ev-field">
+        <span class="ev-label">第二条发布日期</span>
+        <input class="ev-input" type="date" data-ev="date2" value="${esc(ev.date2)}">
+      </label>
+      <div class="ev-field">
+        <span class="ev-label">第二条证据对说法的态度</span>
+        <div class="ev-stance">
+          ${EVIDENCE_STANCES.map(v => `<button class="chip ${ev.stance2===v?'sel':''}" data-act="t-stance2" data-v="${v}">${v}</button>`).join('')}
+        </div>
+      </div>
+      <label class="ev-field">
+        <span class="ev-label">两条来源的关系说明（达到 E3 必填）</span>
+        <input class="ev-input" type="text" data-ev="relation" value="${esc(ev.relation)}" placeholder="例如：官方说明与本人实测互相印证">
+      </label>
+      <p class="ev-note">证据完整度：E0 仅直觉 → E1 已记录核查动作 → E2 单一证据记录（来源+引用片段+倾向齐全）→ E3 交叉核查（两条不同来源+关系说明）。只填日期或只选倾向不算完整证据，勾选步骤不等于取得证据。证据卡只是核查路径记录，不是权威证明。</p>
     </div>
 
     <div class="phase-title">第三步 · 裁决</div>
@@ -2556,7 +3087,7 @@ function renderToolVerify(){
       <button class="btn btn-ghost" data-act="t-prev" ${i===0?'disabled':''}>上一条</button>
       <button class="btn btn-primary" data-act="t-next" ${ready?'':'disabled'}>${nextLabel}</button>
     </div>
-    <p class="hint">置信度和裁决都选了才能继续；查证步骤可以一条不查，但报告会标注“未查证”。<br>半真半假 = 主体成立，但至少一处事实错误。</p>
+    <p class="hint">置信度和裁决都选了才能继续；查证步骤可以一条不查，但报告会标注“未查证”。<br>半真半假 = 有可拆出的成立部分，但关键条件缺失/被夸大。</p>
     <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
   </section>`;
 }
@@ -2594,11 +3125,13 @@ function renderHistoryList(){
         const r = h.report || {};
         if(r.type === 'quick' || r.quick){
           const q = r.quick || {};
+          const qInfo = quickEvidenceInfo(q);
+          const subNote = qInfo.level > 0 && q.note ? ' · ' + esc(q.note) : ' · ' + esc(qInfo.statusText);
           return `<div class="history-item">
             <button class="history-main" data-act="history-view" data-id="${esc(h.id)}">
               <div class="hi-top"><span>${esc(r.no || q.no || '')}</span><span>${esc(q.date || r.date || '')}</span></div>
               <div class="hi-title">30秒快检 · ${esc(q.verdict || '')} · ${esc(q.kind === '手动选择' ? '手动选择' : (q.kind || '可疑点'))}</div>
-              <div class="hi-sub">${esc(q.token || '')}${q.note ? ' · ' + esc(q.note) : ' · 未经核实'}</div>
+              <div class="hi-sub">${esc(q.token || '')}${subNote}</div>
             </button>
             <button class="hi-del" data-act="history-del" data-id="${esc(h.id)}">删除</button>
           </div>`;
@@ -2633,15 +3166,22 @@ function renderHistoryList(){
 
     <div class="history-list">${items}</div>
     ${truncNote}
-    <p class="boundary">历史报告保存在浏览器 localStorage 中，不上传、不联网。</p>
+    <p class="boundary">历史报告默认保存在当前浏览器 localStorage 中，可自行删除；不会自动上传。</p>
   </section>`;
 }
 
 function renderQuickHistoryDetail(entry){
   const r = entry.report || {};
   const q = r.quick || {};
+  const info = quickEvidenceInfo(q);
   const posLabel = q.mode === 'manual' ? '所选说法' : ('可疑点 ' + pad2((q.index || 0) + 1) + ' / ' + pad2(q.total || 1));
   const kindLabel = q.mode === 'manual' ? '手动选择' : (q.kind || '');
+  const hintsHtml = info.hints.length
+    ? info.hints.map(h => `<div class="rc-warn">提示：${esc(h)}</div>`).join('')
+    : '';
+  const conflictHtml = info.conflict
+    ? `<div class="rc-warn">判断与证据冲突：${esc(info.conflict)}</div>`
+    : '';
   return `
   <section class="screen">
     <div class="tool-head">
@@ -2653,18 +3193,20 @@ function renderQuickHistoryDetail(entry){
       <div class="doc-head"><span class="mono">QUICK CHECK CARD</span><span class="tag">历史存档</span></div>
       <h2>AI口供 · 快检结果卡</h2>
       <div class="report-meta">${esc(r.no || q.no || '')}<br>${esc(q.date || r.date || '')} · ${posLabel}</div>
-      <div class="report-stamp"><span class="stamp">已快检</span></div>
+      <div class="report-stamp"><span class="stamp">${esc(info.status)}</span></div>
     </div>
 
     <div class="paper quick-result-card">
-      ${q.note ? '' : '<div class="quick-watermark" aria-hidden="true">未经核实</div>'}
+      ${info.level === 0 ? '<div class="quick-watermark" aria-hidden="true">未经核实</div>' : ''}
       <div class="rc-head"><span>${posLabel}</span><span>${esc(kindLabel)}</span></div>
+      <div class="rc-status">证据完整度：${esc(info.levelLabel)} · ${esc(info.statusText)}</div>
       <p class="quick-token-text">${esc(q.token || '')}</p>
       <div class="quick-result-rows">
         <div><span>所在原句</span><p>${esc(q.sentence || '')}</p></div>
         <div><span>我的判断</span><p><b>${esc(q.verdict || '')}</b></p></div>
         <div><span>依据</span><p>${esc(q.note || '未填写依据')}</p></div>
       </div>
+      ${hintsHtml}${conflictHtml}
       <div class="rc-warn">仅核查这一处可疑点，未完成五步深度查证；工具不自动判定真假，结论仅供参考。</div>
     </div>
 
@@ -2686,9 +3228,15 @@ function renderToolReport(report, opts){
   const totalSteps = claims.length * 5;
   const doneSteps = claims.reduce((s,c) => s + METHODS.filter(m => stepOf(c, m.id).on).length, 0);
   const judged = claims.filter(c => c.verdict).length;
+  const repStatus = reportStatusInfo(claims);
+  const levelCounts = [0, 0, 0, 0];
+  repStatus.infos.forEach(info => { levelCounts[info.level] += 1; });
 
   const blocks = claims.map((c,i) => {
     const done = METHODS.filter(m => stepOf(c, m.id).on).length;
+    const info = repStatus.infos[i] || claimStatusInfo(c);
+    const shift = claimVerdictShift(c);
+    const evidenceText = evidenceChangeSummary(c, info);
     const notes = METHODS.map(m => {
       const st = stepOf(c, m.id);
       const note = String(st.note || '').trim();
@@ -2701,13 +3249,19 @@ function renderToolReport(report, opts){
     const warnHtml = consistency
       ? '<div class="rc-warn">未完成查证步骤，此结论仅供参考。</div>'
       : (done < 5 ? `<div class="rc-warn">有 ${5-done} 步未查证，这条裁决仅供参考。</div>` : '');
+    const shiftNote = shift.changed ? '（已改变）' : (shift.after === '未裁决' ? '' : '（未改变）');
     return `<div class="paper report-claim">
-      <div class="rc-head"><span>说法 ${pad2(i+1)}</span><span>${done}/5 已查证</span></div>
+      <div class="rc-head"><span>说法 ${pad2(i+1)}</span><span>${esc(info.levelLabel.split(' ')[0])} · ${done}/5 已查证</span></div>
       <p class="rc-text">${esc(c.text || '')}</p>
+      <div class="rc-status">证据完整度：${esc(info.levelLabel)} · ${esc(info.statusText)}</div>
       <div class="rc-meta">
         <div><span>直觉</span><b>${(c.conf !== null && c.conf !== undefined && CONF[c.conf]) ? CONF[c.conf] : '未标'}</b></div>
         <div><span>完成度</span><b>${done}/5</b></div>
         <div><span>裁决</span><b>${esc(c.verdict || '未裁决')}</b></div>
+      </div>
+      <div class="rc-shift">
+        <div class="rc-shift-line">核查前置信度：${esc(shift.before)} → 核查后裁决：${esc(shift.after)}${shiftNote}</div>
+        <div class="rc-shift-ev">${shift.changed ? '导致变化的证据：' : '对应依据：'}${esc(evidenceText)}</div>
       </div>
       ${c.errorType ? `<div class="rc-none">错因：${esc(c.errorType)}</div>` : ''}
       <div class="rc-notes">${notes}</div>
@@ -2741,13 +3295,15 @@ function renderToolReport(report, opts){
       <div class="doc-head"><span class="mono">SELF-CHECK REPORT</span><span class="tag">${isHistory ? '历史存档' : '本地生成'}</span></div>
       <h2>自带口供 · 鉴定报告</h2>
       <div class="report-meta">${esc(model.no || '')}<br>${esc(model.date || '')} · ${esc((model.source || '').trim() || '来源 AI 未填')}</div>
-      <div class="report-stamp"><span class="stamp big">已鉴定</span></div>
+      <div class="report-stamp"><span class="stamp big">${esc(repStatus.status)}</span></div>
+      <div class="report-status">${esc(repStatus.statusText)}</div>
     </div>
 
     <div class="report-summary">
       <div class="summary-line"><span>说法</span><b>${claims.length} 条</b></div>
       <div class="summary-line"><span>已查证步骤</span><b>${doneSteps} / ${totalSteps}</b></div>
       <div class="summary-line"><span>已裁决</span><b>${judged} / ${claims.length}</b></div>
+      <div class="summary-line"><span>证据完整度</span><b>E0×${levelCounts[0]} · E1×${levelCounts[1]} · E2×${levelCounts[2]} · E3×${levelCounts[3]}</b></div>
     </div>
 
     ${blocks}
@@ -2757,7 +3313,7 @@ function renderToolReport(report, opts){
     </div>
     ${actionsHtml}
     <p class="boundary">本工具不自动判定真假，它带你把证据查完再下结论。没查证的说法，裁决仅供参考。</p>
-    <div class="foot-note">长按本页截图即可保存报告<br>${isHistory ? '本页为历史存档，查看不会重复写入。' : '已自动存入历史鉴定档案，只保存在本机。'}</div>
+    <div class="foot-note">长按本页截图即可保存报告<br>${isHistory ? '本页为历史存档，查看不会重复写入。' : '已自动存入历史鉴定档案，默认保存在当前浏览器，可自行删除。'}</div>
   </section>`;
 }
 
@@ -2776,12 +3332,14 @@ function renderCase(){
       <div class="meta">${d.scene} · ${who}${d.speaker}</div>
       <blockquote class="claim">${d.claim}</blockquote>
     </div>`;
+  const standardNote = `<div class="standard-note"><b>统一裁决口径</b>　半真半假 = 有可拆出的成立部分，但关键条件缺失/被夸大；胡说 = 核心主张无事实支撑或被明确反证；证据不足 = 现有材料不足以支持或反驳。</div>`;
 
   if(c.confidence === null){
     return `
     <section class="screen">
       ${quizHomeBar()}
       ${dossier}
+      ${standardNote}
       <div class="phase-title">第一步 · 凭直觉，你信几分</div>
       <div class="conf">
         <button data-act="conf" data-v="0"><b>信</b><span>基本没问题</span></button>
@@ -2824,6 +3382,7 @@ function renderCase(){
   <section class="screen">
     ${quizHomeBar()}
     ${dossier}
+    ${standardNote}
     <div class="bar">
       <span>核查经费 <b>${state.budget}</b> 点</span>
       <span>已查 <b>${used}/${RULES.maxProbes}</b> 项</span>
@@ -2836,7 +3395,7 @@ function renderCase(){
     <button class="btn btn-primary" data-act="submit" style="margin-top:12px" ${c.verdict?'':'disabled'}>提交裁决</button>
     ${c.verdict ? '' : '<div class="hint">先选一个裁决，才能提交。</div>'}
     <div class="hint">随时可以改判。提交后揭晓证据链，本份不再计时。</div>
-    <div class="hint">半真半假 = 主体成立，但至少一处事实错误。</div>
+    <div class="hint">半真半假 = 有可拆出的成立部分，但关键条件缺失/被夸大。</div>
   </section>`;
 }
 
@@ -2855,6 +3414,7 @@ function renderReveal(){
     : 'AI 在没人提醒时才最容易胡说。语气越顺，越要先看它有没有出处。';
 
   const last = state.idx + 1 >= state.order.length;
+  const review = CASE_REVIEW[d.id];
 
   return `
   <section class="screen">
@@ -2864,6 +3424,7 @@ function renderReveal(){
       <div class="badge-row">
         <span class="verdict-badge">${d.verdict}</span>
         <span class="badge-note ${ok?'good':'bad'}">${ok?'与你的裁决一致':'与你的裁决不符'}</span>
+        ${review && !review.ok ? '<span class="review-flag">待复核</span>' : ''}
       </div>
       <div class="res-line">你的裁决：${c.verdict}</div>
       <div class="res-line dim">直觉「${confLabel}」 · 校准 ${cal.score>0?'+':''}${cal.score} 分 · 经费 ${deltaText}</div>
@@ -2884,6 +3445,7 @@ function renderReveal(){
     </div>
     <p class="ctx-note">${note}</p>
     ${d.reminder ? `<div class="reminder">案卷记录：${d.reminder}</div>` : ''}
+    ${review && !review.ok ? `<div class="review-note"><b>口径复核 · 待复核</b>${esc(review.note)}</div>` : ''}
 
     <button class="btn btn-primary" style="margin-top:16px" data-act="next">${last?'查看鉴定报告':'下一份口供'}</button>
   </section>`;
@@ -2964,7 +3526,7 @@ function renderReport(){
       <div class="doc-head"><span class="mono">鉴定报告</span><span class="tag">内部留存</span></div>
       <h2>AI口供鉴定报告</h2>
       <div class="rep-sub mono">${state.reportNo}<br>${todayStr()}</div>
-      <span class="stamp">${grade}</span>
+      <span class="grade-badge">${grade}</span>
     </div>
 
     <div class="metrics">
@@ -2997,7 +3559,7 @@ function renderReport(){
       <button class="btn btn-ghost" data-act="home">返回首页</button>
       <button class="btn btn-primary" data-act="restart">再来一局</button>
     </div>
-    <div class="foot-note">长按本页截图即可保存报告<br>自信不是证据。<br>正式版案例全部来自真实记录，不编造。</div>
+    <div class="foot-note">长按本页截图即可保存报告<br>自信不是证据。<br>12条核查训练案例，包含8条真实记录、3条受控测试、1条常见误解。</div>
   </section>`;
 }
 
@@ -3151,7 +3713,9 @@ document.addEventListener('click', function(e){
 
   /* 30秒快速鉴定 */
   if(act === 'quick-start'){
+    if(!quick.raw.trim()) return;
     if(riskMatches(quick.raw).length){ setQuickToken(0); goPhase('quick-check'); }
+    else { goPhase('quick-pick'); }
     return;
   }
   if(act === 'quick-token'){
@@ -3327,6 +3891,16 @@ document.addEventListener('click', function(e){
     }
     return;
   }
+  if(act === 't-stance2'){
+    const c = tool.claims[tool.idx];
+    const v = btn.dataset.v;
+    if(c && EVIDENCE_STANCES.indexOf(v) >= 0){
+      if(!c.evidence) c.evidence = blankEvidence();
+      c.evidence.stance2 = v;
+      render();
+    }
+    return;
+  }
   if(act === 't-prev'){
     if(tool.idx > 0){ tool.idx -= 1; goPhase('tool-verify'); }
     return;
@@ -3368,7 +3942,7 @@ document.addEventListener('input', function(e){
     const zone = document.getElementById('homeRiskZone');
     if(zone) zone.innerHTML = renderRiskZone(quick.raw, true, -1);
     const b = document.querySelector('[data-act="quick-start"]');
-    if(b) b.disabled = !(quick.raw.trim() && riskTokens(quick.raw).length);
+    if(b) b.disabled = !quick.raw.trim();
     const m = document.querySelector('[data-act="manual-open"]');
     if(m) m.disabled = !quick.raw.trim();
     const hint = document.getElementById('homeQuickHint');
@@ -3402,6 +3976,7 @@ document.addEventListener('input', function(e){
   if(t.dataset && t.dataset.note){
     const c = tool.claims[tool.idx];
     if(c && c.steps[t.dataset.note]) c.steps[t.dataset.note].note = t.value;
+    refreshVerifyStatus();
     return;
   }
   if(t.dataset && t.dataset.ev){
@@ -3410,10 +3985,11 @@ document.addEventListener('input', function(e){
       if(!c.evidence) c.evidence = blankEvidence();
       c.evidence[t.dataset.ev] = t.value;
     }
+    refreshVerifyStatus();
   }
 });
 
-/* ---------- 隐藏自检：?selftest，约 24 条正反例，不联网、不写历史 ---------- */
+/* ---------- 隐藏自检：?selftest，约 33 条正反例，不联网、不写历史 ---------- */
 const OLD_SCHOOL_NAME = '桂' + '林' + '理' + '工' + '大' + '学';
 const SELFTEST_CASES = [
   { n: '日期：12月17日应检出', fn: () => riskTokens('活动安排在12月17日').includes('12月17日') },
@@ -3435,11 +4011,86 @@ const SELFTEST_CASES = [
   { n: '所在原句：分号不截断', fn: () => sentenceAround('通知19:00开始；请准时。下一句。', 2, 7) === '通知19:00开始；请准时。' },
   { n: '关键词：不搜整句且保留日期时间', fn: () => { const q = extractQuickKeywords('【考核通知】某大学双创中心主持人考核定于12月17日19:00在路演厅举行，请全体同学务必提前30分钟到场。'); return !q.includes('请全体同学') && q.includes('12月17日') && q.includes('19:00'); } },
   { n: '关键词：排除绝对化词', fn: () => !extractQuickKeywords('请务必提前30分钟到场').includes('务必') },
-  { n: '未检出提示：未检出≠可信且保留未经核实', fn: () => { const old = quick.raw; quick.raw = '这是一段普通说明'; const h = homeQuickHint(); const z = renderRiskZone(quick.raw, true, -1); quick.raw = old; return h.includes('未检出') && h.includes('未经核实') && z.includes('未检出高风险词 ≠ 可信') && z.includes('未经核实'); } },
+  { n: '未检出提示：未检出≠可信且保留未经核实', fn: () => { const old = quick.raw; quick.raw = '这是一段普通说明'; const h = homeQuickHint(); const z = renderRiskZone(quick.raw, true, -1); quick.raw = old; return h.includes('未检出') && h.includes('未经核实') && z.includes('未检出可核查线索 ≠ 可信') && z.includes('未经核实'); } },
   { n: '结果卡无依据保留未经核实标识', fn: () => quickCardText({ mode:'tokens', date:'2026-01-01', token:'12月17日', kind:'日期', sentence:'x', verdict:'有误', note:'' }).includes('未经核实') },
   { n: '分享卡含核心句且无真校名', fn: () => { const dt = localDateStr(); const t = buildDailyShareText(dailyCaseFor(dt), { date: dt, choice: '证据不足', correct: false, timedOut: false }, 1); return t.includes('它不替你判断真假，它培养你的审查思维') && !t.includes(OLD_SCHOOL_NAME); } },
   { n: '案例 12 条且无真校名', fn: () => CASES.length === 12 && !CASES.some(c => JSON.stringify(c).includes(OLD_SCHOOL_NAME)) },
-  { n: '规则：经费 60 且四档裁决/三档闯关配置完整', fn: () => RULES.budget === 60 && TOOL_VERDICTS.length === 4 && TOOL_VERDICTS.includes('证据不足') && TRUTH.length === 3 }
+  { n: '规则：经费 60 且四档裁决/三档闯关配置完整', fn: () => RULES.budget === 60 && TOOL_VERDICTS.length === 4 && TOOL_VERDICTS.includes('证据不足') && TRUTH.length === 3 },
+  { n: '线索扩围：8 类新规则均能标出完整断言', fn: () => {
+      const t1 = riskTokens('只要有学生证就能免费进入').some(x => x.includes('只要') && x.includes('免费进入'));
+      const t2 = riskTokens('必须先把表填完才能提交').some(x => x.includes('必须先') && x.includes('提交'));
+      const t3 = riskTokens('登录正常说明通道没断').some(x => x.includes('说明') && x.includes('通道没断'));
+      const t4 = riskTokens('旧版本现在还能继续使用').some(x => x.includes('现在还能'));
+      const t5 = riskTokens('报名保证直接就能上岗').some(x => x.includes('保证') && x.includes('上岗'));
+      const t6 = riskTokens('官方表示该政策下月生效').some(x => x.includes('官方表示') && x.includes('生效'));
+      const t7 = riskTokens('这种方法人人都能学会').some(x => x.includes('人人'));
+      const t8 = riskTokens('客服电话 +86 13800138000').some(x => x.includes('+86'));
+      return t1 && t2 && t3 && t4 && t5 && t6 && t7 && t8;
+    } },
+  { n: '证据等级：只选倾向/勾选步骤最多 E1，完整单一记录 E2，双来源+关系 E3', fn: () => {
+      const c = newClaim('测试说法内容');
+      c.conf = 0; c.verdict = '可信'; c.errorType = '无';
+      const e0 = claimEvidenceInfo(c).level;
+      c.steps.source.on = true;
+      const e1 = claimEvidenceInfo(c).level;
+      c.evidence.stance = '支持';
+      const e1b = claimEvidenceInfo(c).level;
+      c.evidence.url = 'https://example.com/a';
+      c.evidence.quote = '原文引用了具体数据 42% 与 78% 的对比记录';
+      const e2 = claimEvidenceInfo(c).level;
+      c.evidence.url2 = 'https://example.org/b';
+      c.evidence.quote2 = '另一份独立记录也给出了同样的统计口径说明';
+      c.evidence.stance2 = '支持';
+      c.evidence.relation = '两份来源互相独立且结论一致';
+      const e3 = claimEvidenceInfo(c).level;
+      return e0 === 0 && e1 === 1 && e1b === 1 && e2 === 2 && e3 === 3;
+    } },
+  { n: '敷衍识别：111111/随便/复制原句不计完整证据', fn: () => {
+      const c = newClaim('活动安排在12月17日');
+      c.conf = 0; c.verdict = '胡说'; c.errorType = '编造事实';
+      c.evidence.url = 'https://example.com/x';
+      c.evidence.stance = '反驳';
+      c.evidence.quote = '111111';
+      const lv1 = claimEvidenceInfo(c).level;
+      c.evidence.quote = '随便';
+      const lv2 = claimEvidenceInfo(c).level;
+      c.evidence.quote = '活动安排在12月17日';
+      const lv3 = claimEvidenceInfo(c).level;
+      const info = claimEvidenceInfo(c);
+      return lv1 === 1 && lv2 === 1 && lv3 === 1 && info.hints.some(h => h.includes('敷衍') || h.includes('复制原句'));
+    } },
+  { n: '冲突提示：可信+反驳、胡说+支持、证据不足却下确定结论', fn: () => {
+      const a = newClaim('甲说法'); a.conf = 0; a.verdict = '可信'; a.errorType = '无'; a.evidence.stance = '反驳';
+      const b = newClaim('乙说法'); b.conf = 0; b.verdict = '胡说'; b.errorType = '编造事实'; b.evidence.stance = '支持';
+      const c = newClaim('丙说法'); c.conf = 0; c.verdict = '可信'; c.errorType = '无'; c.evidence.stance = '证据不足';
+      return !!claimEvidenceConflict(a, claimEvidence(a)) && !!claimEvidenceConflict(b, claimEvidence(b)) && !!claimEvidenceConflict(c, claimEvidence(c)) && claimStatusInfo(a).status === '存在矛盾';
+    } },
+  { n: '报告状态：无证据=未经核实·仅个人初步判断', fn: () => {
+      const c = newClaim('无证据说法'); c.conf = 1; c.verdict = '可信'; c.errorType = '无';
+      const st = reportStatusInfo([c]);
+      return st.status === '未经核实' && st.statusText === '未经核实·仅个人初步判断';
+    } },
+  { n: '每日一测：含暂缓判断选项，最佳动作为证据不足', fn: () => DAILY_DECISIONS.includes('证据不足，暂缓判断') && DAILY_BEST === '证据不足，暂缓判断' && DAILY_DECISIONS.length === 4 },
+  { n: '闯关随机：每局 3 条不重复且题型配比不固定', fn: () => {
+      const savedUsed = state.usedIds; const savedOrder = state.order; const savedRound = state.round;
+      state.usedIds = new Set(); state.order = []; state.round = 0;
+      let varied = false;
+      for(let i = 0; i < 40; i++){
+        const o = buildOrder();
+        if(o.length !== 3 || new Set(o.map(x => x.id)).size !== 3){ state.usedIds = savedUsed; state.order = savedOrder; state.round = savedRound; return false; }
+        const g = { credible:0, mixed:0, false:0 };
+        o.forEach(x => { g[x.group] += 1; });
+        if(!(g.credible === 1 && g.mixed === 1 && g.false === 1)) varied = true;
+      }
+      state.usedIds = savedUsed; state.order = savedOrder; state.round = savedRound;
+      return varied;
+    } },
+  { n: '案例口径复核：12 条均有复核记录，2 条待复核', fn: () => CASES.length === 12 && CASES.every(c => CASE_REVIEW[c.id]) && Object.keys(CASE_REVIEW).filter(k => !CASE_REVIEW[k].ok).length === 2 },
+  { n: '12 条案例线索自测：11 条命中、K-102 为 0、总计 14 处', fn: () => {
+      const counts = CASES.map(c => riskTokens(c.claim).length);
+      const total = counts.reduce((a,b) => a+b, 0);
+      return counts[0] === 0 && counts.filter(n => n > 0).length === 11 && total === 14;
+    } }
 ];
 function runSelfTest(){
   const results = SELFTEST_CASES.map(t => {
